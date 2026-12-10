@@ -624,6 +624,25 @@ const PUIS=`def puissance(x, n):
         return 1
     return x * puissance(x, n - 1)`;
 
+const PRAP=`def puissance_rapide(x, n):
+    if n == 0:
+        return 1
+    moitie = puissance_rapide(x, n // 2)
+    if n % 2 == 0:
+        return moitie * moitie
+    return x * moitie * moitie`;
+const PPOP=`def ProductofArray(tab):
+    if len(tab) == 0:
+        return 1
+    return tab.pop() * ProductofArray(tab)`;
+const SC2=`def Somme_chiffre2(n):
+    if n < 10:
+        return n
+    return int(str(n)[-1]) + Somme_chiffre2(int(str(n)[:-1]))`;
+const BEUC=`def binaire_eucl(n):
+    if n == 0:
+        return 0
+    return n % 2 + 10 * binaire_eucl(n // 2)`;
 const LESSONS=[
 {id:'L0',n:'Les 4 définitions',sub:'Ce qu’il faut savoir réciter',sk:['dfRec','dfBase','dfRel','dfIter'],pages:[
  {t:'Pourquoi commencer par là',h:`<p>Ton cours repose sur <b>4 notions</b>. Si tu les maîtrises avec tes propres mots, tout le reste (écrire, suivre, déboguer) devient logique :</p>
@@ -744,6 +763,19 @@ def produit_tableau_it(t):
  {t:'Limites : pile et mémoire',h:`<p>Python autorise environ <b>1000 appels imbriqués</b> (<code>sys.getrecursionlimit()</code>). Au-delà : <code>RecursionError</code>. Chaque appel prend une case de pile : <b>O(n)</b> en mémoire. Une boucle n’utilise que quelques variables : <b>O(1)</b>.</p>`},
  {t:'Récursif ou itératif ?',h:`<table class="tb"><tr><th></th><th>Récursif</th><th>Itératif</th></tr><tr><td>Mémoire</td><td>O(n) (pile)</td><td>souvent O(1)</td></tr><tr><td>Profondeur</td><td>limitée (~1000)</td><td>aucune limite</td></tr><tr><td>Lisibilité</td><td>très naturel si le problème se découpe en sous-problèmes (arbres, diviser pour régner)</td><td>naturel pour répéter n fois / parcourir</td></tr></table>`,
   ex:{q:'Tu dois calculer facto(5000). Récursif ou itératif ? Pourquoi ?',pts:['itératif','la récursive dépasserait ~1000 appels (RecursionError)','l’itératif n’empile rien'],model:'Itératif : la version récursive ferait 5000 appels imbriqués, au-delà de la limite d’environ 1000, donc RecursionError (et O(n) en mémoire). La boucle n’empile rien.'}}
+]}
+,{id:'L8',n:'Les variantes du prof',sub:'Exponentiation rapide, Gauss, pop, transtypage',sk:['variants'],pages:[
+ {t:'Exponentiation rapide',h:`<p>Idée : xⁿ = (x<sup>n//2</sup>)² , et si n est impair on multiplie encore par x. On <b>divise n par 2</b> à chaque appel au lieu de lui retirer 1 : environ log₂(n) appels (<b>O(log n)</b>) au lieu de n.</p><pre><code>${PRAP}</code></pre>
+ <p>Regarde le pas à pas : pour n = 10, seulement 5 appels (10 → 5 → 2 → 1 → 0).</p>`,st:{code:PRAP,calls:['puissance_rapide(2, 4)','puissance_rapide(2, 5)','puissance_rapide(2, 10)']},
+  ex:{q:'Pourquoi le code stocke-t-il le résultat dans la variable « moitie » au lieu d’écrire deux fois l’appel récursif ?',pts:['un seul appel récursif par niveau','deux appels doubleraient le travail et on retomberait en O(n)'],model:'On fait un seul appel récursif puis on réutilise le résultat. Avec deux appels (puissance_rapide(x, n//2) * puissance_rapide(x, n//2)) le travail doublerait à chaque niveau et on perdrait l’avantage : on retomberait en O(n).'}},
+ {t:'Formule de Gauss : ni boucle, ni récursion',h:`<p>0 + 1 + … + n = n(n+1)/2. Une seule opération : <b>O(1)</b>.</p><pre><code>def somme_Gauss(n):
+    return (n + 1) * n / 2</code></pre><p>Attention : <code>/</code> donne un <b>décimal</b> (<code>55.0</code>). Avec <code>//</code> tu obtiens l’entier <code>55</code>. Elle n’est ni récursive ni itérative : c’est une formule.</p>`},
+ {t:'ProductofArray avec pop',h:`<p><code>tab.pop()</code> <b>retire et renvoie le dernier élément</b>. Le « plus petit problème » est donc le tableau sans son dernier élément.</p><pre><code>${PPOP}</code></pre>
+ <p class="note">Piège : <code>pop</code> <b>modifie la liste d’origine</b>. Après <code>ProductofArray(tab)</code>, <code>tab</code> est vide ! Avec <code>t[1:]</code> (tranche), la liste d’origine ne change pas.</p>
+ <p>Versions itératives du prof : <code>for i in tab</code> ; <code>for i in range(0, len(tab))</code> avec <code>tab[i]</code> ; <code>while tab != []</code> avec <code>pop</code>. Dans les trois cas : <code>res = 1</code> puis <code>res = res * …</code>.</p>`,
+  ex:{q:'Quelle différence entre utiliser tab.pop() et t[1:] pour réduire le tableau, pour la liste d’origine ?',pts:['pop modifie / vide la liste d’origine','la tranche crée une nouvelle liste, l’originale reste intacte'],model:'pop retire l’élément de la liste elle-même : la liste d’origine est modifiée (elle finit vide). La tranche t[1:] crée une nouvelle liste : l’originale reste intacte.'}},
+ {t:'Transtypage et binaire (2 versions)',h:`<p><b>Transtypage</b> : on passe par une chaîne pour manipuler les chiffres. <code>str(123)[-1]</code> → <code>'3'</code> ; <code>int('3')</code> → 3 ; <code>int(str(123)[:-1])</code> → 12.</p><pre><code>${SC2}</code></pre>
+ <p><b>Binaire, 2 versions</b> : par chaînes (<code>binaire(n // 2) + str(n % 2)</code>, renvoie <code>'10101'</code>) ou <b>numérique</b> avec la division euclidienne :</p><pre><code>${BEUC}</code></pre><p>Ici le dernier bit est <code>n % 2</code> et le binaire du quotient est décalé d’un rang par <code>10 *</code>. Pour 5 : 1 + 10 × (0 + 10 × (1 + 10 × 0)) = 101.</p>`}
 ]}];
 /* ===== CONTENU : compétences et exercices ===== */
 const SKILLS=[
@@ -759,6 +791,7 @@ const SKILLS=[
 {id:'fibo',n:'Fibonacci : deux appels',les:'L5',rex:`fibo(n) = fibo(n−1) + fibo(n−2), <b>2 cas de base</b> (0 et 1). Nombre d’appels C(n) = 1 + C(n−1) + C(n−2) : 1, 1, 3, 5, 9, 15… Les mêmes valeurs sont recalculées → O(2ⁿ). L’itératif garde (a, b) → O(n).`},
 {id:'tools',n:'Outils : %, //, tranches, binaire',les:'L6',rex:`<code>n % 10</code> = dernier chiffre ; <code>n // 10</code> = on retire le dernier chiffre. <code>t[0]</code> = premier ; <code>t[1:]</code> = le reste. Binaire : <code>n // 2</code> = quotient (plus petit), <code>n % 2</code> = dernier bit, ajouté <b>après</b> le binaire du quotient.`},
 {id:'bug',n:'Trouver et corriger un bug',les:'L7',rex:`Checklist : <b>(1)</b> y a-t-il un cas de base ? <b>(2)</b> l’appel se rapproche-t-il du cas de base ? <b>(3)</b> la valeur de base est-elle neutre (0 somme, 1 produit) ? <b>(4)</b> y a-t-il un <code>return</code> devant l’appel récursif ?`},
+{id:'variants',n:'Variantes du prof (rapide, pop, transtypage)',les:'L8',rex:`<b>Exponentiation rapide</b> : n // 2 à chaque appel, un seul appel récursif stocké dans <code>moitie</code>, O(log n). <b>pop</b> retire le dernier élément <i>et modifie la liste</i>. <b>Transtypage</b> : <code>int(str(n)[-1])</code> = dernier chiffre, <code>int(str(n)[:-1])</code> = le reste. <b>Binaire numérique</b> : <code>n % 2 + 10 * binaire(n // 2)</code>.`},
 {id:'choose',n:'Choisir récursif ou itératif',les:'L7',rex:`Récursif : mémoire O(n), limite ≈ 1000 appels (RecursionError), très lisible pour les problèmes qui se découpent. Itératif : O(1) en mémoire, pas de limite de profondeur, un peu plus rapide.`}
 ];
 
@@ -845,6 +878,20 @@ W('bg6','bug','produit_tableau','<b>Corrige</b> cette fonction : <code>produit_t
 {id:'ch2',sk:'choose',ty:'mcq',q:'Tu dois calculer <code>somme_jusqua(100000)</code>. Quelle version ?',opts:['Récursive : plus élégante','Itérative : la récursive dépasserait la limite (RecursionError)','Les deux marchent pareil','Aucune ne marche'],ok:1,fb:['100 000 appels imbriqués > ≈ 1000.',null,'La récursive plante.','La boucle marche très bien.']},
 {id:'ch3',sk:'choose',ty:'mcq',q:'Complexité mémoire d’une fonction récursive qui fait n appels imbriqués :',opts:['O(1)','O(n) : une case de pile par appel','O(log n)','O(2ⁿ)'],ok:1,fb:['Cela, c’est l’itératif.',null,'Seulement pour l’exponentiation rapide.','C’est le nombre d’appels de fibo, pas la pile.']},
 {id:'ch4',sk:'choose',ty:'mcq',q:'Quand la récursivité est-elle <b>la plus naturelle</b> ?',opts:['Quand on répète n fois la même action','Quand le problème se découpe en sous-problèmes du même type (arbres, diviser pour régner)','Quand on veut économiser la mémoire','Quand n est très grand'],ok:1,fb:['Pour répéter, une boucle suffit.',null,'La récursivité consomme plus de mémoire.','Au contraire : risque de RecursionError.']}
+
+/* --- variants --- */
+,{id:'vp1',sk:'variants',ty:'predict',code:PRAP,expr:'puissance_rapide(2, 10)',kind:'calls'}
+,{id:'vp2',sk:'variants',ty:'predict',code:PRAP,expr:'puissance_rapide(3, 5)',kind:'value'}
+,{id:'vp3',sk:'variants',ty:'mcq',q:'Complexité (nombre d’appels) de <code>puissance_rapide(x, n)</code> comparée à <code>puissance(x, n)</code> ?',opts:['Les deux O(n)','rapide : O(log n), simple : O(n)','rapide : O(n), simple : O(log n)','Les deux O(log n)'],ok:1,fb:['La rapide divise n par 2 à chaque appel.',null,'C’est l’inverse.','La simple retire 1 à chaque appel : n appels.']}
+,W('vp4','variants','puissance_rapide','Écris <code>puissance_rapide(x, n)</code> : divise n par 2 à chaque appel (un seul appel récursif, résultat stocké).',[['puissance_rapide(2, 0)','1'],['puissance_rapide(2, 10)','1024'],['puissance_rapide(3, 5)','243'],['puissance_rapide(2, 20)','1048576']],'rec',PRAP,'def puissance_rapide(x, n):\n    if n == 0:\n        return 1\n    ',['Cas de base : n == 0 → 1.','moitie = puissance_rapide(x, n // 2).','Si n pair : moitie * moitie, sinon x * moitie * moitie.'])
+,W('vp5','variants','somme_Gauss','Écris <code>somme_Gauss(n)</code> avec la formule de Gauss (ni boucle, ni récursion), résultat entier.',[['somme_Gauss(0)','0'],['somme_Gauss(10)','55'],['somme_Gauss(100)','5050']],null,'def somme_Gauss(n):\n    return (n + 1) * n // 2',null,['0+1+…+n = n(n+1)/2.','Utilise // pour un entier.','return (n + 1) * n // 2'])
+,{id:'vp6',sk:'variants',ty:'mcq',q:'Après <code>ProductofArray(tab)</code> (version avec <code>tab.pop()</code>), que vaut <code>tab</code> si on avait <code>tab = [1, 3, 7, 10]</code> ?',code:PPOP,opts:['[1, 3, 7, 10] : inchangé','[] : pop a vidé la liste','[1, 3, 7]','Une erreur'],ok:1,fb:['pop modifie la liste d’origine.',null,'Chaque appel retire un élément, jusqu’au vide.','Aucune erreur.']}
+,{id:'vp7',sk:'variants',ty:'predict',code:PPOP,expr:'ProductofArray([1, 3, 7, 10])',kind:'value'}
+,W('vp8','variants','produit_pop','Écris <code>produit_pop(tab)</code> : produit des éléments, <b>récursivement avec <code>tab.pop()</code></b>.',[['produit_pop([])','1'],['produit_pop([5])','5'],['produit_pop([1, 3, 7, 10])','210']],'rec','def produit_pop(tab):\n    if len(tab) == 0:\n        return 1\n    return tab.pop() * produit_pop(tab)','def produit_pop(tab):\n    if len(tab) == 0:\n        return 1\n    ',['Cas de base : tableau vide → 1.','tab.pop() renvoie le dernier élément et le retire.','tab.pop() * produit_pop(tab)'])
+,{id:'vp9',sk:'variants',ty:'predict',code:SC2,expr:'Somme_chiffre2(123)',kind:'value'}
+,{id:'vp10',sk:'variants',ty:'predict',code:'',expr:'int(str(123)[:-1])',kind:'value'}
+,W('vp11','variants','binaire_eucl','Écris <code>binaire_eucl(n)</code> : binaire de n sous forme de <b>nombre</b> (ex. 5 → 101), récursivement avec <code>n % 2</code> et <code>10 *</code>.',[['binaire_eucl(0)','0'],['binaire_eucl(5)','101'],['binaire_eucl(23)','10111']],'rec',BEUC,'def binaire_eucl(n):\n    if n == 0:\n        return 0\n    ',['Cas de base : n == 0 → 0.','Dernier bit : n % 2 ; quotient : n // 2.','n % 2 + 10 * binaire_eucl(n // 2)'])
+,{id:'vp12',sk:'variants',ty:'predict',code:BEUC,expr:'binaire_eucl(6)',kind:'value'}
 ];
 
 /* ===== APP ===== */
@@ -880,7 +927,7 @@ function render(){
   else if(VIEW.v==='end')endView(m);
   bindCommon();
 }
-function bindCommon(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const a=b.dataset.go.split(':');if(a[0]==='lesson')go('lesson',{id:a[1],p:+(a[2]||0)});else if(a[0]==='train')startSession('lesson',a[1]);else if(a[0]==='review')startSession('review');else if(a[0]==='mix')startSession('mix');else go(a[0])})}
+function bindCommon(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const a=b.dataset.go.split(':');if(a[0]==='lesson')go('lesson',{id:a[1],p:+(a[2]||0)});else if(a[0]==='train')startSession('lesson',a[1]);else if(a[0]==='review')startSession('review');else if(a[0]==='mix')startSession('mix');else if(a[0]==='exam')startSession('exam');else go(a[0])})}
 
 /* ---------- accueil ---------- */
 function nextAction(){
@@ -899,7 +946,7 @@ function homeHTML(){
    <div class="acts"><button class="btn" data-go="lesson:${l.id}:0">${lessonRead(l)?'Relire':'Leçon'}</button><button class="btn" data-go="train:${l.id}">S’entraîner</button>${lessonRead(l)?'<span class="chip g">lue</span>':'<span class="chip m">à lire</span>'}${m>=75?'<span class="chip g">maîtrisée</span>':''}</div></div>`}).join('');
   const skills=SKILLS.map(s=>{const st=S.sk[s.id]||{lv:0};return `<div class="sk"><div>${esc(s.n)}<div class="mut" style="font-size:12.5px">${fmtDue(s.id)}</div></div><div class="dots" role="img" aria-label="niveau ${st.lv} sur 4">${[1,2,3,4].map(k=>`<i class="${st.lv>=k?'on':''}"></i>`).join('')}</div></div>`}).join('');
   return `<div class="top"><div class="hero"><h1>Comprendre la <span>récursivité</span></h1><p class="sub">Définitions, récursif, itératif : je t’accompagne pas à pas. Tu écris du code, il est exécuté pour de vrai. Si tu rates, je réexplique et tu retrouves l’exercice plus tard sous une autre forme.</p></div><span class="sync" id="sync">${syncMsg}</span></div>
-  <div class="card"><h2>${esc(na.t)}</h2><p class="mut" style="margin:0 0 14px">${esc(na.d)}</p><div class="row"><button class="btn pri big" data-go="${na.k.startsWith('lesson')||na.k.startsWith('train')?na.k:na.k}">Y aller</button>${seen>=3?'<button class="btn" data-go="mix">Défi mélangé</button>':''}</div>
+  <div class="card"><h2>${esc(na.t)}</h2><p class="mut" style="margin:0 0 14px">${esc(na.d)}</p><div class="row"><button class="btn pri big" data-go="${na.k.startsWith('lesson')||na.k.startsWith('train')?na.k:na.k}">Y aller</button>${seen>=3?'<button class="btn" data-go="mix">Défi mélangé</button>':''}<button class="btn" data-go="exam">Examen blanc</button></div>
   <div class="set"><label for="exam">Date de l’examen (optionnel) :</label><input type="date" id="exam" value="${esc(S.exam)}">${e!==null?`<span class="mut">${e>0?'dans '+e+' j : les révisions sont rapprochées':'passé'}</span>`:''}</div></div>
   <div class="home"><div class="col"><h2 style="margin:6px 0 0">Ton parcours</h2>${lessons}</div>
   <div class="col"><div class="card"><h2>Tes compétences</h2><p class="mut small" style="margin:0 0 6px">Chaque réussite sans aide fait monter le niveau (4 cases) et espace la prochaine révision : demain, 3 j, 7 j, 14 j.</p>${skills}</div>
@@ -970,6 +1017,8 @@ function startSession(mode,id){
     const lists=l.sk.map(s=>pickItems(s,per));const L=Math.max(...lists.map(x=>x.length));
     for(let i=0;i<L;i++)lists.forEach(x=>{if(x[i])q.push({it:x[i]})});SES={mode,title:l.n,lesson:id}}
   else if(mode==='review'){const due=shuf(SKILLS.filter(s=>isDue(s.id))).slice(0,8);due.forEach(s=>{const it=pickItems(s.id,1);if(it[0])q.push({it:it[0]})});SES={mode,title:'Révision du jour'}}
+  else if(mode==='exam'){const must=['rWrite','iWrite','rTrace','dfRec'];const rest=shuf(SKILLS.filter(s=>!must.includes(s.id)).map(s=>s.id)).slice(0,8);
+    shuf(must.concat(rest)).forEach(s=>{const it=pickItems(s,1)[0];if(it)q.push({it})});SES={mode:'exam',title:'Examen blanc',exam:true,t0:Date.now(),log:[]}}
   else{const pool=SKILLS.filter(s=>S.sk[s.id]&&S.sk[s.id].n>0);const sel=shuf(pool.length>=3?pool:SKILLS).slice(0,8);sel.forEach(s=>{const it=pickItems(s.id,1);if(it[0])q.push({it:it[0]})});SES={mode:'mix',title:'Défi mélangé'}}
   if(!q.length){go('home');return}
   Object.assign(SES,{q,i:0,stats:{ok:0,aided:0,miss:0},retries:{},fails:{},touched:{},ph:'ask',total:q.length});
@@ -984,11 +1033,14 @@ function apply(skId,itemId,res){
 }
 function sessView(m){
   const cur=SES.q[SES.i],it=cur.it,sk=skOf(it.sk);
-  m.innerHTML=`<div class="narrow"><div class="sess-top"><button class="link" id="quit">← Arrêter</button><span>${esc(SES.title)} · ${Math.min(SES.i+1,SES.q.length)}/${SES.q.length}</span></div>
+  m.innerHTML=`<div class="narrow"><div class="sess-top"><button class="link" id="quit">← Arrêter</button><span>${esc(SES.title)} · ${Math.min(SES.i+1,SES.q.length)}/${SES.q.length}${SES.exam?' · <b id="tm">0:00</b>':''}</span></div>
   <div class="pg"><i style="width:${SES.i/SES.q.length*100}%"></i></div>
   <div class="mut small" style="margin-bottom:6px">${esc(sk.n)}${cur.retry?'<span class="retry">nouvelle forme</span>':''}</div><div id="it"></div></div>`;
-  $('#quit').onclick=()=>{go('home')};
-  const done=(res,extra)=>{apply(it.sk,it.id,res);showResult(res,extra||{})};
+  $('#quit').onclick=()=>{clearInterval(SES.tm);go('home')};
+  if(SES.exam){clearInterval(SES.tm);const tick=()=>{const e=$('#tm');if(!e){clearInterval(SES.tm);return}const s=Math.floor((Date.now()-SES.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};SES.tm=setInterval(tick,1000);tick()}
+  const done=(res,extra)=>{apply(it.sk,it.id,res);
+    if(SES.exam){SES.log.push({it,res});const nx=()=>{SES.i++;if(SES.i>=SES.q.length){clearInterval(SES.tm);go('end')}else go('sess')};if(it.ty==='write'||it.ty==='text')setTimeout(nx,it.ty==='write'?900:200);else nx();return}
+    showResult(res,extra||{})};
   RENDER[it.ty]($('#it'),it,cur,done);
 }
 function showResult(res,x){
@@ -1013,6 +1065,9 @@ function showResult(res,x){
   const c=$('#cont');c.focus();c.onclick=()=>{SES.i++;if(SES.i>=SES.q.length)go('end');else go('sess')};
 }
 function endView(m){
+  if(SES.exam){const L=SES.log,sc=L.reduce((x,r)=>x+(r.res==='ok'?1:r.res==='aided'?.5:0),0),dur=Math.round((Date.now()-SES.t0)/60000);
+    const rows=L.map(r=>{const s=skOf(r.it.sk),ic=r.res==='ok'?'✔':r.res==='aided'?'~':'✘';return `<div class="sumrow"><span>${ic} ${esc(s.n)}</span>${r.res==='ok'?'<span class="chip g">ok</span>':`<button class="link" data-go="lesson:${s.les}:0">revoir la leçon</button>`}</div>`}).join('');
+    m.innerHTML=`<div class="narrow"><div class="card"><h2>Examen blanc : ${sc}/${L.length}</h2><p class="mut">En ${dur} min, sans indices ni correction pendant l’épreuve. ✔ réussi · ~ partiel (rédaction incomplète) · ✘ raté.</p>${rows}<p class="mut small">Les compétences ratées sont marquées « à revoir » dans ton accueil. Refais un examen blanc après avoir relu les leçons : les questions changent.</p><div class="row"><button class="btn pri big" data-go="home">Retour à l’accueil</button><button class="btn" data-go="exam">Refaire un examen blanc</button></div></div></div>`;return}
   const t=SES.stats,sk=Object.keys(SES.touched).map(id=>{const s=skOf(id);return `<div class="sumrow"><span>${esc(s.n)}</span><span class="mut">niveau ${sks(id).lv}/4 · ${fmtDue(id)}</span></div>`}).join('');
   m.innerHTML=`<div class="narrow"><div class="card"><h2>Séance terminée</h2><p>${t.ok} réussi${t.ok>1?'s':''} · ${t.aided} avec aide · ${t.miss} raté${t.miss>1?'s':''}</p>${sk}
   <p class="mut small">${t.miss?'Les compétences ratées reviennent dans ta prochaine révision. ':''}Reviens demain : c’est le rappel espacé qui fait tenir la mémoire.</p>
@@ -1060,6 +1115,7 @@ const RENDER={
   box.innerHTML=`<h2>${it.desc}</h2>${it.tests.length?`<p class="mut small" style="margin:0 0 8px">Exemples : ${it.tests.slice(0,2).map(t=>'<code>'+esc(t[0])+'</code> → <code>'+esc(t[1])+'</code>').join(' · ')}</p>`:''}${cur.scaf&&it.scaf?'<p class="small note">Début de code donné : complète la suite.</p>':''}
   <textarea class="ed" id="ed" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Ton code Python">${esc(start)}</textarea>
   <div class="row" style="margin-top:8px"><button class="btn pri" id="run">Tester mon code</button><button class="btn" id="hint">Indice</button><button class="link" id="give">Je sèche</button></div><div id="out"></div><div id="fb"></div>`;
+  if(SES.exam){$('#hint').style.display='none';$('#give').textContent='Passer'}
   const ed=$('#ed');let hints=0,failRuns=0,finished=false;
   ed.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();const s=ed.selectionStart;ed.setRangeText('    ',s,ed.selectionEnd,'end')}};
   const lock=()=>{finished=true;ed.readOnly=true;$('#run').disabled=true;$('#hint').disabled=true;$('#give').style.display='none'};
@@ -1081,7 +1137,7 @@ const RENDER={
       }
     }catch(e){pass=false;html+=`<div class="err"><b>${esc(e.pyType||'Erreur')}</b>${e.line?' (ligne '+e.line+')':''} : ${esc(e.pyMsg||e.message)}</div>`}
     $('#out').innerHTML=html;
-    if(pass){lock();const res=hints===0&&failRuns<=1?'ok':'aided';done(res,{extra:`<p>Compare avec la solution du cours (la tienne peut être différente et juste) :</p>${sol()}`})}
+    if(pass){lock();const res=hints===0&&failRuns<=1?'ok':'aided';done(SES.exam?'ok':res,{extra:`<p>Compare avec la solution du cours (la tienne peut être différente et juste) :</p>${sol()}`})}
     else failRuns++;
   };
  }
