@@ -1,0 +1,1111 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Comprendre la récursivité</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Tuteur guidé d'algorithmie Python : définitions, récursif et itératif, avec exercices d'écriture de code exécutés pour de vrai, réexplication ciblée en cas d'échec et variantes d'exercices réintroduites plus tard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* LAYOUT une colonne centrée (leçon ou exercice), accueil en deux colonnes sur grand écran.
+   COLOR page blanche / graphite, encre, accent framboise, un ton par leçon, vert/rouge réservés au juste/faux.
+   TYPE Archivo pour les mots, JetBrains Mono pour le code */
+:root{--bg:#fff;--ink:#17171a;--mut:#5c5c66;--line:#e2e2e8;--panel:#f5f5f8;--accent:#c70a4c;--on:#fff;--ok:#127a45;--ko:#c4262e;--okbg:#e7f6ee;--kobg:#fdecec;--note:#fff8e1;--noteb:#efd98f;--code:#f1f1f5;--warn:#9a5c00;--warnbg:#fff3dc;--shadow:rgba(0,0,0,.08);
+--h0:#c70a4c;--h1:#0b7a80;--h2:#2f55c9;--h3:#9a5c00;--h4:#6b3fa0;--h5:#2d7d32;--h6:#b5531c;--h7:#3a5a7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0f11;--ink:#ececef;--mut:#a3a3ad;--line:#2b2b31;--panel:#17171b;--accent:#ff6b9a;--on:#1a0b11;--ok:#4fd08a;--ko:#ff6b6b;--okbg:#12301f;--kobg:#3a1a1e;--note:#1f1c12;--noteb:#4a4126;--code:#1b1b21;--warn:#f2b437;--warnbg:#2a2210;--shadow:rgba(0,0,0,.5);
+--h0:#ff6b9a;--h1:#4fd1d6;--h2:#8aa6ff;--h3:#f2b437;--h4:#c3a2f0;--h5:#7fd486;--h6:#ff9a63;--h7:#8fb3d9;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f0f11;--ink:#ececef;--mut:#a3a3ad;--line:#2b2b31;--panel:#17171b;--accent:#ff6b9a;--on:#1a0b11;--ok:#4fd08a;--ko:#ff6b6b;--okbg:#12301f;--kobg:#3a1a1e;--note:#1f1c12;--noteb:#4a4126;--code:#1b1b21;--warn:#f2b437;--warnbg:#2a2210;--shadow:rgba(0,0,0,.5);
+--h0:#ff6b9a;--h1:#4fd1d6;--h2:#8aa6ff;--h3:#f2b437;--h4:#c3a2f0;--h5:#7fd486;--h6:#ff9a63;--h7:#8fb3d9;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code,pre,.mono,textarea.ed{font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1040px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.narrow{max-width:760px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}h1 span{color:var(--accent)}
+h2{font-size:clamp(21px,3vw,27px);line-height:1.15;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+.sub{color:var(--mut);margin:6px 0 0;max-width:62ch}
+.mut{color:var(--mut)}.small{font-size:14px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--accent)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.btn.big{font-size:18px;padding:14px 24px;min-height:54px}
+.link{border:0;background:none;color:var(--mut);text-decoration:underline;padding:8px 0;min-height:40px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.hero{display:grid;gap:10px}
+.home{display:grid;gap:18px;margin-top:18px}
+@media(min-width:900px){.home{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.col{display:grid;gap:18px;align-content:start}
+.lcard{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--bg)}
+.lcard .no{grid-row:span 3;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:20px;color:var(--on);background:var(--hc)}
+.lcard h3{margin:0}.lcard .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.lcard .btn{min-height:38px;padding:6px 12px;font-size:14px}
+.meter{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--hc,var(--accent))}
+.chip{display:inline-flex;align-items:center;border:1.5px solid currentColor;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip.g{color:var(--ok)}.chip.w{color:var(--warn)}.chip.m{color:var(--mut)}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.sk:first-of-type{border-top:0}
+.dots{display:flex;gap:4px}.dots i{width:12px;height:12px;border-radius:4px;background:var(--line)}.dots i.on{background:var(--ok)}
+.pg{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 18px}.pg i{display:block;height:100%;background:var(--hc,var(--accent));transition:width .25s}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.5;margin:10px 0;white-space:pre}
+:not(pre)>code{background:var(--code);border-radius:5px;padding:1px 5px;font-size:.9em}
+.note{background:var(--note);border:1px solid var(--noteb);border-radius:12px;padding:10px 14px}
+table.tb{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0;display:block;overflow-x:auto}
+.tb th,.tb td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}.tb th{background:var(--panel)}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600;min-height:36px}
+.prose p{margin:10px 0}.prose ol,.prose ul{padding-left:22px;margin:10px 0}.prose li{margin:4px 0}
+.ex{border:1.5px solid var(--accent);border-radius:14px;padding:14px 16px;margin-top:18px;background:var(--bg)}
+.ex .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+textarea.in{width:100%;min-height:104px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);resize:vertical;line-height:1.5}
+textarea.in:focus{border-color:var(--accent);outline:0}
+textarea.ed{width:100%;min-height:180px;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--code);resize:vertical;font-size:14px;line-height:1.5;tab-size:4;white-space:pre}
+input.ans{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;background:var(--bg);width:min(100%,320px);font-family:"JetBrains Mono",monospace}
+input.ans:focus,textarea.ed:focus{border-color:var(--accent);outline:0}
+.model{background:var(--okbg);border:1px solid var(--ok);border-radius:12px;padding:10px 14px;margin:12px 0}
+.model b.l{display:block;color:var(--ok);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.res{border-radius:14px;padding:12px 16px;margin:14px 0;font-weight:600}
+.res.ok{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+.res.aided{background:var(--warnbg);color:var(--warn);border:1px solid var(--warn)}
+.res.miss{background:var(--kobg);color:var(--ko);border:1px solid var(--ko)}
+.reex{border-left:4px solid var(--accent);background:var(--panel);border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0}
+.reex b.l{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;min-height:48px;line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt pre{margin:0;border:0;background:none;padding:0}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--ko);background:var(--kobg)}
+.tests{display:grid;gap:4px;margin:10px 0;font-size:13.5px}
+.tt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;padding:6px 10px;border-radius:8px;font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.tt.p{background:var(--okbg)}.tt.f{background:var(--kobg)}
+.err{background:var(--kobg);border:1px solid var(--ko);border-radius:10px;padding:8px 12px;font-family:"JetBrains Mono",monospace;font-size:13.5px;overflow-wrap:anywhere;margin:10px 0}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;min-height:36px}.chk input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent)}
+.stk{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:700px){.stk{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.stack{display:flex;flex-direction:column;gap:6px;min-height:80px}
+.frame{border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;font-family:"JetBrains Mono",monospace;font-size:14px;background:var(--bg)}
+.frame.top{border-color:var(--accent);background:var(--panel)}
+.frame small{display:block;color:var(--mut);font-family:Archivo,sans-serif;font-size:12.5px}
+.phase{font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.phase.d{color:var(--h2)}.phase.b{color:var(--warn)}.phase.r{color:var(--ok)}
+.tr{font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.7;white-space:pre-wrap;background:var(--code);border-radius:10px;padding:8px 12px}
+.sumrow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.set{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px;margin-top:8px}
+.set input[type=date]{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 8px;min-height:38px}
+.sync{font-size:13px;color:var(--mut)}
+.src li{margin:4px 0}.src a{color:var(--accent)}
+.sess-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:14px;color:var(--mut)}
+.retry{display:inline-block;font-size:12.5px;font-weight:700;color:var(--warn);border:1.5px solid var(--warn);border-radius:999px;padding:0 9px;margin-left:6px}
+</style>
+
+<div class="wrap"><main id="app"></main></div>
+<script>
+/* Mini-interpréteur d'un sous-ensemble de Python : def, if/elif/else, for, while, return,
+   affectations (tuples, +=), listes, tranches, chaînes, % // **, appels récursifs.
+   Sert à exécuter le code écrit par l'élève et à tracer les appels. */
+const PyRun=(function(){
+const KW=new Set(['and','or','not','in','is','if','elif','else','for','while','def','return','True','False','None','break','continue','pass','assert','raise','import','from','lambda','del','global']);
+class PyErr extends Error{constructor(type,msg,line){super(type+': '+msg);this.pyType=type;this.pyMsg=msg;this.line=line||0}}
+class Ret{constructor(v){this.v=v}}
+const BRK={b:1},CNT={c:1};
+class PyRange{constructor(a,b,c){this.a=a;this.b=b;this.c=c}
+  get length(){const n=this.c>0?Math.ceil((this.b-this.a)/this.c):Math.ceil((this.a-this.b)/-this.c);return Math.max(0,n)}
+  *[Symbol.iterator](){for(let i=this.a;this.c>0?i<this.b:i>this.b;i+=this.c)yield i}}
+class PyFunc{constructor(name,params,defaults,body,line){this.name=name;this.params=params;this.defaults=defaults;this.body=body;this.line=line}}
+class Exc{constructor(type,msg){this.type=type;this.msg=msg}}
+class TypeObj{constructor(n){this.n=n}}
+
+/* ---------- lexer ---------- */
+function tokenize(code){
+  const lines=code.replace(/\r/g,'').split('\n'),out=[];let depth=0,cur=null;
+  lines.forEach((raw,li)=>{
+    let i=0;const n=raw.length;let indent=0;
+    if(depth===0){while(i<n&&(raw[i]===' '||raw[i]==='\t')){indent+=raw[i]==='\t'?4:1;i++}}
+    const toks=[];
+    while(i<n){
+      const c=raw[i];
+      if(c===' '||c==='\t'){i++;continue}
+      if(c==='#')break;
+      if(/[0-9]/.test(c)||(c==='.'&&/[0-9]/.test(raw[i+1]||''))){let j=i;while(j<n&&/[0-9._]/.test(raw[j]))j++;const s=raw.slice(i,j).replace(/_/g,'');toks.push({t:'num',v:s.includes('.')?parseFloat(s):parseInt(s,10)});i=j;continue}
+      if(/[A-Za-z_]/.test(c)){let j=i;while(j<n&&/[A-Za-z0-9_]/.test(raw[j]))j++;const w=raw.slice(i,j);toks.push({t:KW.has(w)?'kw':'name',v:w});i=j;continue}
+      if(c==='"'||c==="'"){
+        let j=i+1,s='';
+        while(j<n&&raw[j]!==c){if(raw[j]==='\\'&&j+1<n){const e=raw[j+1];s+=e==='n'?'\n':e==='t'?'\t':e;j+=2}else{s+=raw[j];j++}}
+        if(j>=n)throw new PyErr('SyntaxError','chaîne de caractères non terminée',li+1);
+        toks.push({t:'str',v:s});i=j+1;continue;
+      }
+      const three=raw.substr(i,3),two=raw.substr(i,2);
+      if(three==='**='||three==='//='){toks.push({t:'op',v:three});i+=3;continue}
+      if(['**','//','==','!=','<=','>=','+=','-=','*=','/=','%=','->'].includes(two)){toks.push({t:'op',v:two});i+=2;continue}
+      if('+-*/%<>=()[],:.'.includes(c)){toks.push({t:'op',v:c});if('(['.includes(c))depth++;if(')]'.includes(c))depth--;i++;continue}
+      throw new PyErr('SyntaxError','caractère inattendu « '+c+' »',li+1);
+    }
+    if(cur){cur.toks.push(...toks)}else if(toks.length){cur={indent,toks,line:li+1}}
+    if(cur&&depth<=0){out.push(cur);cur=null;depth=0}
+  });
+  if(cur)throw new PyErr('SyntaxError','parenthèse ou crochet non fermé',cur.line);
+  return out;
+}
+
+/* ---------- parseur d'expressions ---------- */
+function ExprParser(tk,line){
+  let i=0;
+  const isOp=v=>tk[i]&&tk[i].t==='op'&&tk[i].v===v;
+  const isKw=v=>tk[i]&&tk[i].t==='kw'&&tk[i].v===v;
+  const bad=m=>{throw new PyErr('SyntaxError',m||'expression invalide',line)};
+  function expectOp(v){if(!isOp(v))bad('« '+v+' » attendu');i++}
+  function exprList(){
+    const first=ternary();
+    if(isOp(',')){const items=[first];while(isOp(',')){i++;if(i>=tk.length||isOp(')')||isOp(']'))break;items.push(ternary())}return {k:'tuple',items}}
+    return first;
+  }
+  function ternary(){const a=orE();if(isKw('if')){i++;const c=orE();if(!isKw('else'))bad('« else » attendu');i++;const b=ternary();return {k:'cond',c,a,b}}return a}
+  function orE(){let l=andE();while(isKw('or')){i++;l={k:'or',a:l,b:andE()}}return l}
+  function andE(){let l=notE();while(isKw('and')){i++;l={k:'and',a:l,b:notE()}}return l}
+  function notE(){if(isKw('not')){i++;return {k:'not',e:notE()}}return cmp()}
+  function cmp(){
+    const first=arith();const ops=[],rest=[];
+    for(;;){
+      let op=null;const t=tk[i];if(!t)break;
+      if(t.t==='op'&&['==','!=','<','<=','>','>='].includes(t.v)){op=t.v;i++}
+      else if(t.t==='kw'&&t.v==='in'){op='in';i++}
+      else if(t.t==='kw'&&t.v==='not'&&tk[i+1]&&tk[i+1].v==='in'){op='not in';i+=2}
+      else if(t.t==='kw'&&t.v==='is'){i++;if(isKw('not')){i++;op='is not'}else op='is'}
+      else break;
+      ops.push(op);rest.push(arith());
+    }
+    return ops.length?{k:'cmp',first,ops,rest}:first;
+  }
+  function arith(){let l=term();while(tk[i]&&tk[i].t==='op'&&(tk[i].v==='+'||tk[i].v==='-')){const op=tk[i++].v;l={k:'bin',op,a:l,b:term()}}return l}
+  function term(){let l=unary();while(tk[i]&&tk[i].t==='op'&&['*','/','//','%'].includes(tk[i].v)){const op=tk[i++].v;l={k:'bin',op,a:l,b:unary()}}return l}
+  function unary(){if(tk[i]&&tk[i].t==='op'&&(tk[i].v==='-'||tk[i].v==='+')){const op=tk[i++].v;return {k:'un',op,e:unary()}}return power()}
+  function power(){const b=postfix();if(isOp('**')){i++;return {k:'bin',op:'**',a:b,b:unary()}}return b}
+  function postfix(){
+    let e=atom();
+    for(;;){
+      if(isOp('(')){i++;const args=[];while(!isOp(')')){if(i>=tk.length)bad('« ) » attendu');args.push(ternary());if(isOp(','))i++;else break}expectOp(')');e={k:'call',f:e,args,line}}
+      else if(isOp('[')){
+        i++;let lo=null,hi=null,st=null,slice=false;
+        if(!isOp(':'))lo=ternary();
+        if(isOp(':')){slice=true;i++;if(!isOp(':')&&!isOp(']'))hi=ternary();if(isOp(':')){i++;if(!isOp(']'))st=ternary()}}
+        expectOp(']');
+        e=slice?{k:'slice',e,lo,hi,st}:{k:'sub',e,idx:lo};
+      }
+      else if(isOp('.')){i++;const t=tk[i++];if(!t||t.t!=='name')bad('nom de méthode attendu');e={k:'attr',e,name:t.v}}
+      else break;
+    }
+    return e;
+  }
+  function atom(){
+    const t=tk[i++];if(!t)bad('expression incomplète');
+    if(t.t==='num')return {k:'num',v:t.v};
+    if(t.t==='str'){let s=t.v;while(tk[i]&&tk[i].t==='str'){s+=tk[i++].v}return {k:'str',v:s}}
+    if(t.t==='name')return {k:'name',v:t.v};
+    if(t.t==='kw'){
+      if(t.v==='True')return {k:'num',v:true};
+      if(t.v==='False')return {k:'num',v:false};
+      if(t.v==='None')return {k:'num',v:null};
+      if(t.v==='lambda')bad('lambda n’est pas géré par l’appli');
+      bad('mot-clé « '+t.v+' » inattendu ici');
+    }
+    if(t.t==='op'&&t.v==='('){
+      if(isOp(')')){i++;return {k:'tuple',items:[]}}
+      const e=exprList();expectOp(')');return e.k==='tuple'?e:{k:'paren',e};
+    }
+    if(t.t==='op'&&t.v==='['){
+      const items=[];while(!isOp(']')){if(i>=tk.length)bad('« ] » attendu');items.push(ternary());if(isOp(','))i++;else break}
+      if(isKw('for'))bad('les listes en compréhension ne sont pas gérées par l’appli');
+      expectOp(']');return {k:'list',items};
+    }
+    bad('symbole « '+t.v+' » inattendu');
+  }
+  return {exprList,ternary,done:()=>i>=tk.length,pos:()=>i,bad};
+}
+
+/* ---------- parseur d'instructions ---------- */
+function parseProgram(code){
+  const L=tokenize(code);let p=0;
+  const exprOf=(tk,line)=>{const P=ExprParser(tk,line);const e=P.exprList();if(!P.done())P.bad('syntaxe invalide près de « '+(tk[P.pos()].v)+' »');return e};
+  function colonIdx(tk,from,line){let d=0;for(let i=from;i<tk.length;i++){const t=tk[i];if(t.t==='op'){if('(['.includes(t.v))d++;else if(')]'.includes(t.v))d--;else if(t.v===':'&&d===0)return i}}throw new PyErr('SyntaxError','« : » attendu à la fin de la ligne',line)}
+  function block(indent){const st=[];while(p<L.length&&L[p].indent===indent)st.push(stmt());if(p<L.length&&L[p].indent>indent)throw new PyErr('IndentationError','indentation inattendue',L[p].line);return st}
+  function body(indent,rest,line){
+    if(rest.length){L.splice(p,0,{indent:indent+1000,toks:rest,line});return [stmt()]}
+    if(p>=L.length||L[p].indent<=indent)throw new PyErr('IndentationError','un bloc indenté est attendu après « : »',line);
+    return block(L[p].indent);
+  }
+  function simple(tk,line){
+    let d=0,at=-1;
+    for(let i=0;i<tk.length;i++){const t=tk[i];if(t.t==='op'){if('(['.includes(t.v))d++;else if(')]'.includes(t.v))d--;else if(d===0&&['=','+=','-=','*=','/=','%=','//=','**='].includes(t.v)){at=i;break}}}
+    if(at>=0){
+      const op=tk[at].v,target=exprOf(tk.slice(0,at),line),val=exprOf(tk.slice(at+1),line);
+      const okT=n=>n.k==='name'||n.k==='sub'||(n.k==='tuple'&&n.items.every(okT))||(n.k==='paren'&&okT(n.e));
+      if(!okT(target))throw new PyErr('SyntaxError','affectation impossible vers cette expression',line);
+      if(tk.slice(at+1).some(t=>t.t==='op'&&t.v==='=')&&false)throw new PyErr('SyntaxError','affectation multiple non gérée',line);
+      return {k:'assign',op,target:target.k==='paren'?target.e:target,val,line};
+    }
+    return {k:'expr',e:exprOf(tk,line),line};
+  }
+  function stmt(){
+    const ln=L[p++],tk=ln.toks,f=tk[0],line=ln.line,indent=ln.indent;
+    if(f.t==='kw'){
+      switch(f.v){
+        case 'def':{
+          const name=tk[1];if(!name||name.t!=='name'||!tk[2]||tk[2].v!=='(')throw new PyErr('SyntaxError','définition de fonction invalide (def nom(paramètres):)',line);
+          let i=3;const params=[],defaults=[];
+          while(tk[i]&&tk[i].v!==')'){
+            if(tk[i].t!=='name')throw new PyErr('SyntaxError','nom de paramètre attendu',line);
+            params.push(tk[i].v);i++;
+            if(tk[i]&&tk[i].v==='='){i++;let j=i,d=0;while(j<tk.length&&!(d===0&&(tk[j].v===','||tk[j].v===')'))){if(tk[j].v==='('||tk[j].v==='[')d++;if(tk[j].v===')'||tk[j].v===']')d--;j++}defaults[params.length-1]=exprOf(tk.slice(i,j),line);i=j}
+            if(tk[i]&&tk[i].v===',')i++;
+          }
+          if(!tk[i]||tk[i].v!==')')throw new PyErr('SyntaxError','« ) » attendu',line);
+          const ci=colonIdx(tk,i+1,line);
+          return {k:'def',name:name.v,params,defaults,body:body(indent,tk.slice(ci+1),line),line};
+        }
+        case 'if':{
+          const tests=[];let orelse=null;
+          let ci=colonIdx(tk,1,line);tests.push([exprOf(tk.slice(1,ci),line),body(indent,tk.slice(ci+1),line)]);
+          while(p<L.length&&L[p].indent===indent&&L[p].toks[0].t==='kw'&&(L[p].toks[0].v==='elif'||L[p].toks[0].v==='else')){
+            const l2=L[p++],t2=l2.toks;
+            if(t2[0].v==='elif'){ci=colonIdx(t2,1,l2.line);tests.push([exprOf(t2.slice(1,ci),l2.line),body(indent,t2.slice(ci+1),l2.line)])}
+            else{ci=colonIdx(t2,1,l2.line);orelse=body(indent,t2.slice(ci+1),l2.line);break}
+          }
+          return {k:'if',tests,orelse,line};
+        }
+        case 'elif':case 'else':throw new PyErr('SyntaxError','« '+f.v+' » sans « if » avant',line);
+        case 'while':{const ci=colonIdx(tk,1,line);return {k:'while',cond:exprOf(tk.slice(1,ci),line),body:body(indent,tk.slice(ci+1),line),line}}
+        case 'for':{
+          let j=1;const names=[];
+          while(tk[j]&&!(tk[j].t==='kw'&&tk[j].v==='in')){if(tk[j].t==='name')names.push(tk[j].v);else if(!(tk[j].v===','||tk[j].v==='('||tk[j].v===')'))throw new PyErr('SyntaxError','variable de boucle invalide',line);j++}
+          if(!tk[j]||!names.length)throw new PyErr('SyntaxError','« for variable in ... : » attendu',line);
+          const ci=colonIdx(tk,j,line);
+          return {k:'for',names,iter:exprOf(tk.slice(j+1,ci),line),body:body(indent,tk.slice(ci+1),line),line};
+        }
+        case 'return':return {k:'return',e:tk.length>1?exprOf(tk.slice(1),line):null,line};
+        case 'pass':return {k:'pass',line};
+        case 'break':return {k:'break',line};
+        case 'continue':return {k:'continue',line};
+        case 'import':case 'from':return {k:'pass',line};
+        case 'global':return {k:'pass',line};
+        case 'assert':{
+          let d=0,ci=-1;for(let i=1;i<tk.length;i++){const t=tk[i];if(t.t==='op'){if('(['.includes(t.v))d++;else if(')]'.includes(t.v))d--;else if(t.v===','&&d===0){ci=i;break}}}
+          return {k:'assert',e:exprOf(tk.slice(1,ci<0?tk.length:ci),line),m:ci<0?null:exprOf(tk.slice(ci+1),line),line};
+        }
+        case 'raise':return {k:'raise',e:tk.length>1?exprOf(tk.slice(1),line):null,line};
+        case 'True':case 'False':case 'None':case 'not':case 'lambda':break;
+        default:throw new PyErr('SyntaxError','instruction « '+f.v+' » non gérée ici',line);
+      }
+    }
+    return simple(tk,line);
+  }
+  const prog=block(L.length?L[0].indent:0);
+  if(p<L.length)throw new PyErr('IndentationError','indentation incohérente',L[p].line);
+  return prog;
+}
+
+/* ---------- valeurs ---------- */
+function tname(v){
+  if(v===null)return 'NoneType';if(typeof v==='boolean')return 'bool';
+  if(typeof v==='number')return Number.isInteger(v)?'int':'float';
+  if(typeof v==='string')return 'str';if(Array.isArray(v))return v._t?'tuple':'list';
+  if(v instanceof PyRange)return 'range';if(v instanceof PyFunc)return 'function';return 'object';
+}
+function repr(v){
+  if(v===null)return 'None';if(v===true)return 'True';if(v===false)return 'False';
+  if(typeof v==='number')return String(v);
+  if(typeof v==='string')return "'"+v.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n')+"'";
+  if(Array.isArray(v)){const s=v.map(repr).join(', ');return v._t?'('+s+(v.length===1?',':'')+')':'['+s+']'}
+  if(v instanceof PyRange)return 'range('+v.a+', '+v.b+(v.c!==1?', '+v.c:'')+')';
+  if(v instanceof PyFunc)return '<function '+v.name+'>';
+  return String(v);
+}
+function str(v){return typeof v==='string'?v:repr(v)}
+function truthy(v){if(v===null||v===false||v===0||v==='')return false;if(Array.isArray(v))return v.length>0;if(v instanceof PyRange)return v.length>0;return true}
+function eq(a,b){
+  if(Array.isArray(a)&&Array.isArray(b)){return a.length===b.length&&a.every((x,i)=>eq(x,b[i]))}
+  if(typeof a==='boolean'&&typeof b==='number')return Number(a)===b;
+  if(typeof b==='boolean'&&typeof a==='number')return Number(b)===a;
+  return a===b;
+}
+function pymod(a,b){const r=a%b;return (r!==0&&(r<0)!==(b<0))?r+b:r}
+
+/* ---------- interpréteur ---------- */
+function makeInterp(opts){
+  opts=opts||{};
+  const MAXSTEPS=opts.maxSteps||400000,MAXDEPTH=opts.maxDepth||1000;
+  let steps=0,depth=0;const out=[];const glob=new Map();const events=opts.trace?[]:null;
+  const tick=()=>{if(++steps>MAXSTEPS)throw new PyErr('TimeoutError','le programme tourne trop longtemps (boucle infinie ?)')};
+  function lookup(name,env,line){
+    if(env.vars.has(name))return env.vars.get(name);
+    if(glob.has(name))return glob.get(name);
+    if(BUILT.has(name))return BUILT.get(name);
+    throw new PyErr('NameError',"le nom '"+name+"' n’est pas défini",line);
+  }
+  function idx(seq,i,line){
+    if(typeof i!=='number'||!Number.isInteger(i))throw new PyErr('TypeError','les indices doivent être des entiers, pas '+tname(i),line);
+    const n=seq.length,j=i<0?i+n:i;
+    if(j<0||j>=n)throw new PyErr('IndexError',(typeof seq==='string'?'string':'list')+' index out of range',line);
+    return j;
+  }
+  function sliceOf(seq,lo,hi,st,line){
+    if(!(typeof seq==='string'||Array.isArray(seq)))throw new PyErr('TypeError',"'"+tname(seq)+"' ne peut pas être découpé",line);
+    const n=seq.length;st=st===null||st===undefined?1:st;
+    if(st===0)throw new PyErr('ValueError','le pas de la tranche ne peut pas être 0',line);
+    const norm=(v,d)=>{if(v===null||v===undefined)return d;let x=v<0?v+n:v;return x};
+    let res=[];
+    if(st>0){let a=norm(lo,0),b=norm(hi,n);a=Math.max(0,Math.min(a,n));b=Math.max(0,Math.min(b,n));for(let k=a;k<b;k+=st)res.push(seq[k])}
+    else{let a=norm(lo,n-1),b=(hi===null||hi===undefined)?-1:norm(hi,-1);a=Math.min(a,n-1);for(let k=a;k>b&&k>=0;k+=st)res.push(seq[k])}
+    return typeof seq==='string'?res.join(''):res;
+  }
+  function binop(op,a,b,line){
+    const num=x=>typeof x==='number'||typeof x==='boolean';
+    const bad=()=>{throw new PyErr('TypeError',"opération « "+op+" » impossible entre '"+tname(a)+"' et '"+tname(b)+"'",line)};
+    switch(op){
+      case '+':
+        if(num(a)&&num(b))return Number(a)+Number(b);
+        if(typeof a==='string'&&typeof b==='string')return a+b;
+        if(Array.isArray(a)&&Array.isArray(b))return a.concat(b);
+        if(typeof a==='string'&&num(b))throw new PyErr('TypeError','can only concatenate str (not "'+tname(b)+'") to str',line);
+        return bad();
+      case '-':if(num(a)&&num(b))return Number(a)-Number(b);return bad();
+      case '*':
+        if(num(a)&&num(b))return Number(a)*Number(b);
+        if(typeof a==='string'&&Number.isInteger(b))return b>0?a.repeat(b):'';
+        if(Array.isArray(a)&&Number.isInteger(b)){let r=[];for(let k=0;k<b;k++)r=r.concat(a);return r}
+        return bad();
+      case '/':if(num(a)&&num(b)){if(Number(b)===0)throw new PyErr('ZeroDivisionError','division by zero',line);return Number(a)/Number(b)}return bad();
+      case '//':if(num(a)&&num(b)){if(Number(b)===0)throw new PyErr('ZeroDivisionError','integer division or modulo by zero',line);return Math.floor(Number(a)/Number(b))}return bad();
+      case '%':if(num(a)&&num(b)){if(Number(b)===0)throw new PyErr('ZeroDivisionError','integer division or modulo by zero',line);return pymod(Number(a),Number(b))}return bad();
+      case '**':if(num(a)&&num(b)){return Math.pow(Number(a),Number(b))}return bad();
+    }
+    return bad();
+  }
+  function compare(op,a,b,line){
+    switch(op){
+      case '==':return eq(a,b);case '!=':return !eq(a,b);
+      case 'is':return a===b;case 'is not':return a!==b;
+      case 'in':case 'not in':{
+        let r;
+        if(typeof b==='string'){if(typeof a!=='string')throw new PyErr('TypeError',"'in <string>' demande une chaîne à gauche",line);r=b.includes(a)}
+        else if(Array.isArray(b))r=b.some(x=>eq(x,a));
+        else if(b instanceof PyRange)r=[...b].includes(a);
+        else throw new PyErr('TypeError',"argument de type '"+tname(b)+"' non itérable",line);
+        return op==='in'?r:!r;
+      }
+    }
+    const ok=(typeof a==='number'||typeof a==='boolean')&&(typeof b==='number'||typeof b==='boolean')||(typeof a==='string'&&typeof b==='string');
+    if(!ok)throw new PyErr('TypeError',"« "+op+" » impossible entre '"+tname(a)+"' et '"+tname(b)+"'",line);
+    switch(op){case '<':return a<b;case '<=':return a<=b;case '>':return a>b;case '>=':return a>=b}
+  }
+  function iterOf(v,line){
+    if(Array.isArray(v)||v instanceof PyRange)return v;
+    if(typeof v==='string')return [...v];
+    throw new PyErr('TypeError',"'"+tname(v)+"' n’est pas itérable",line);
+  }
+  function evalE(n,env){
+    tick();
+    switch(n.k){
+      case 'num':case 'str':return n.v;
+      case 'name':return lookup(n.v,env,0);
+      case 'paren':return evalE(n.e,env);
+      case 'tuple':{const a=n.items.map(e=>evalE(e,env));a._t=true;return a}
+      case 'list':return n.items.map(e=>evalE(e,env));
+      case 'un':{const v=evalE(n.e,env);if(typeof v!=='number'&&typeof v!=='boolean')throw new PyErr('TypeError',"opération unaire impossible sur '"+tname(v)+"'",0);return n.op==='-'?-Number(v):Number(v)}
+      case 'bin':return binop(n.op,evalE(n.a,env),evalE(n.b,env),0);
+      case 'and':{const a=evalE(n.a,env);return truthy(a)?evalE(n.b,env):a}
+      case 'or':{const a=evalE(n.a,env);return truthy(a)?a:evalE(n.b,env)}
+      case 'not':return !truthy(evalE(n.e,env));
+      case 'cond':return truthy(evalE(n.c,env))?evalE(n.a,env):evalE(n.b,env);
+      case 'cmp':{let l=evalE(n.first,env);for(let i=0;i<n.ops.length;i++){const r=evalE(n.rest[i],env);if(!compare(n.ops[i],l,r,0))return false;l=r}return true}
+      case 'sub':{const s=evalE(n.e,env),i=evalE(n.idx,env);
+        if(typeof s==='string'||Array.isArray(s))return s[idx(s,i,0)];
+        throw new PyErr('TypeError',"'"+tname(s)+"' n’est pas indexable",0)}
+      case 'slice':{const s=evalE(n.e,env);const g=x=>x?evalE(x,env):null;return sliceOf(s,g(n.lo),g(n.hi),g(n.st),0)}
+      case 'attr':throw new PyErr('AttributeError','attribut « '+n.name+' » utilisé sans appel',0);
+      case 'call':return evalCall(n,env);
+    }
+    throw new PyErr('SyntaxError','expression non gérée',0);
+  }
+  function evalCall(n,env){
+    const line=n.line;
+    if(n.f.k==='attr'){
+      const obj=evalE(n.f.e,env),args=n.args.map(a=>evalE(a,env)),m=n.f.name;
+      if(Array.isArray(obj)){
+        if(m==='pop'){if(!obj.length)throw new PyErr('IndexError','pop from empty list',line);if(args.length)return obj.splice(idx(obj,args[0],line),1)[0];return obj.pop()}
+        if(m==='append'){obj.push(args[0]);return null}
+        if(m==='insert'){obj.splice(args[0],0,args[1]);return null}
+        if(m==='reverse'){obj.reverse();return null}
+        if(m==='copy')return obj.slice();
+      }
+      throw new PyErr('AttributeError',"'"+tname(obj)+"' n’a pas de méthode « "+m+" » dans cette appli",line);
+    }
+    const f=n.f.k==='name'?lookup(n.f.v,env,line):evalE(n.f,env);
+    const args=n.args.map(a=>evalE(a,env));
+    if(f instanceof PyFunc)return callFunc(f,args,line);
+    if(typeof f==='function')return f(args,line);
+    throw new PyErr('TypeError',"'"+tname(f)+"' n’est pas appelable",line);
+  }
+  function callFunc(f,args,line){
+    const np=f.params.length,minArgs=np-f.defaults.filter(Boolean).length;
+    if(args.length>np)throw new PyErr('TypeError',f.name+'() prend '+np+' argument'+(np>1?'s':'')+' mais '+args.length+' ont été donnés',line);
+    if(args.length<minArgs)throw new PyErr('TypeError',f.name+'() attend '+np+' argument'+(np>1?'s':'')+' : il en manque '+(minArgs-args.length),line);
+    if(++depth>MAXDEPTH){depth--;throw new PyErr('RecursionError','profondeur maximale de récursion dépassée (la fonction ne s’arrête pas ?)',line)}
+    const env={vars:new Map()};
+    f.params.forEach((pn,i)=>{env.vars.set(pn,i<args.length?args[i]:evalE(f.defaults[i],env))});
+    if(events)events.push({type:'call',name:f.name,args:args.map(repr),depth});
+    try{
+      const r=execBlock(f.body,env);
+      const v=r instanceof Ret?r.v:null;
+      if(events)events.push({type:'ret',name:f.name,args:args.map(repr),value:repr(v),depth});
+      return v;
+    }finally{depth--}
+  }
+  function assignTo(t,v,env,line){
+    if(t.k==='name'){env.vars.set(t.v,v);return}
+    if(t.k==='paren'){assignTo(t.e,v,env,line);return}
+    if(t.k==='sub'){
+      const s=evalE(t.e,env),i=evalE(t.idx,env);
+      if(!Array.isArray(s))throw new PyErr('TypeError',"'"+tname(s)+"' ne permet pas l’affectation par indice",line);
+      s[idx(s,i,line)]=v;return;
+    }
+    if(t.k==='tuple'){
+      const seq=iterOf(v,line),a=[...seq];
+      if(a.length!==t.items.length)throw new PyErr('ValueError',a.length>t.items.length?'trop de valeurs à dépaqueter':'pas assez de valeurs à dépaqueter',line);
+      t.items.forEach((it,i)=>assignTo(it,a[i],env,line));return;
+    }
+  }
+  function execBlock(list,env){
+    for(const s of list){const r=execStmt(s,env);if(r!==undefined)return r}
+    return undefined;
+  }
+  function execStmt(s,env){
+    tick();
+    try{
+      switch(s.k){
+        case 'expr':evalE(s.e,env);return;
+        case 'pass':return;
+        case 'assign':{
+          let v=evalE(s.val,env);
+          if(s.op!=='='){const cur=evalE(s.target,env);v=binop(s.op.slice(0,-1),cur,v,s.line)}
+          assignTo(s.target,v,env,s.line);return;
+        }
+        case 'def':{
+          const f=new PyFunc(s.name,s.params,s.defaults,s.body,s.line);
+          if(env.glob)glob.set(s.name,f);else env.vars.set(s.name,f);return;
+        }
+        case 'return':return new Ret(s.e?evalE(s.e,env):null);
+        case 'if':{
+          for(const [c,b] of s.tests){if(truthy(evalE(c,env)))return execBlock(b,env)}
+          if(s.orelse)return execBlock(s.orelse,env);return;
+        }
+        case 'while':{
+          while(truthy(evalE(s.cond,env))){tick();const r=execBlock(s.body,env);if(r===BRK)break;if(r===CNT)continue;if(r instanceof Ret)return r}
+          return;
+        }
+        case 'for':{
+          const it=iterOf(evalE(s.iter,env),s.line);
+          for(const x of it){
+            tick();
+            if(s.names.length===1)env.vars.set(s.names[0],x);
+            else{const a=[...iterOf(x,s.line)];s.names.forEach((nm,i)=>env.vars.set(nm,a[i]))}
+            const r=execBlock(s.body,env);if(r===BRK)break;if(r===CNT)continue;if(r instanceof Ret)return r;
+          }
+          return;
+        }
+        case 'break':return BRK;case 'continue':return CNT;
+        case 'assert':if(!truthy(evalE(s.e,env)))throw new PyErr('AssertionError',s.m?str(evalE(s.m,env)):'',s.line);return;
+        case 'raise':{
+          if(!s.e)throw new PyErr('RuntimeError','pas d’exception à relancer',s.line);
+          const v=evalE(s.e,env);if(v instanceof Exc)throw new PyErr(v.type,v.msg,s.line);
+          throw new PyErr('TypeError','seule une exception peut être levée',s.line);
+        }
+      }
+    }catch(e){if(e instanceof PyErr&&!e.line)e.line=s.line;throw e}
+  }
+  const BUILT=new Map();
+  const typeFn=(name,fn)=>{fn.typeName=name;BUILT.set(name,fn)};
+  BUILT.set('print',(a)=>{out.push(a.map(str).join(' '));return null});
+  BUILT.set('len',(a,l)=>{const v=a[0];if(typeof v==='string'||Array.isArray(v))return v.length;if(v instanceof PyRange)return v.length;throw new PyErr('TypeError',"len() impossible sur '"+tname(v)+"'",l)});
+  BUILT.set('range',(a,l)=>{if(!a.length||a.length>3||a.some(x=>!Number.isInteger(x)))throw new PyErr('TypeError','range() attend 1 à 3 entiers',l);
+    if(a.length===3&&a[2]===0)throw new PyErr('ValueError','le pas de range() ne peut pas être 0',l);
+    return a.length===1?new PyRange(0,a[0],1):a.length===2?new PyRange(a[0],a[1],1):new PyRange(a[0],a[1],a[2])});
+  BUILT.set('abs',a=>Math.abs(a[0]));
+  BUILT.set('sum',a=>{let t=0;for(const x of iterOf(a[0],0))t+=x;return t});
+  BUILT.set('min',(a,l)=>{const s=a.length===1?[...iterOf(a[0],l)]:a;if(!s.length)throw new PyErr('ValueError','min() sur une séquence vide',l);return s.reduce((x,y)=>y<x?y:x)});
+  BUILT.set('max',(a,l)=>{const s=a.length===1?[...iterOf(a[0],l)]:a;if(!s.length)throw new PyErr('ValueError','max() sur une séquence vide',l);return s.reduce((x,y)=>y>x?y:x)});
+  typeFn('str',a=>str(a[0]===undefined?'':a[0]));
+  typeFn('int',(a,l)=>{const v=a[0];if(typeof v==='number')return Math.trunc(v);if(typeof v==='boolean')return Number(v);
+    if(typeof v==='string'){if(!/^\s*[+-]?\d+\s*$/.test(v))throw new PyErr('ValueError',"littéral invalide pour int() : "+repr(v),l);return parseInt(v,10)}
+    throw new PyErr('TypeError',"int() impossible sur '"+tname(v)+"'",l)});
+  typeFn('float',a=>Number(a[0]));
+  typeFn('list',(a,l)=>a.length?[...iterOf(a[0],l)]:[]);
+  typeFn('bool',a=>truthy(a[0]));
+  BUILT.set('isinstance',(a,l)=>{const [v,t]=a;const nm=t&&t.typeName;if(!nm)throw new PyErr('TypeError','isinstance() attend un type',l);
+    if(nm==='int')return typeof v==='number'&&Number.isInteger(v);if(nm==='float')return typeof v==='number';
+    if(nm==='str')return typeof v==='string';if(nm==='list')return Array.isArray(v)&&!v._t;if(nm==='bool')return typeof v==='boolean';return false});
+  ['ValueError','TypeError','Exception','IndexError','AssertionError','RuntimeError'].forEach(nm=>BUILT.set(nm,a=>new Exc(nm,a.length?str(a[0]):'')));
+  const topEnv={vars:glob,glob:true};
+  return {
+    out,events,glob,
+    execTop(prog){execBlock(prog,topEnv)},
+    evalExpr(src){
+      const L=tokenize(src);if(L.length!==1)throw new PyErr('SyntaxError','expression attendue',1);
+      const P=ExprParser(L[0].toks,1);const e=P.exprList();if(!P.done())P.bad('expression invalide');
+      return evalE(e,topEnv);
+    },
+    stepsUsed:()=>steps
+  };
+}
+
+function guard(fn){
+  try{return fn()}catch(e){
+    if(e instanceof RangeError)throw new PyErr('RecursionError','profondeur maximale de récursion dépassée (la fonction ne s’arrête pas ?)',0);
+    throw e;
+  }
+}
+function load(code,opts){
+  const I=makeInterp(opts);
+  guard(()=>{const prog=parseProgram(code);I.execTop(prog);I.ast=prog});
+  return I;
+}
+function evalIn(I,src){return guard(()=>I.evalExpr(src))}
+
+/* analyse statique : fonctions, appels à soi-même, boucles */
+function analyze(code){
+  const prog=parseProgram(code),defs=[];
+  const walkE=(n,f)=>{if(!n||typeof n!=='object')return;f(n);for(const k in n){const v=n[k];if(Array.isArray(v))v.forEach(x=>{if(x&&typeof x==='object'){if(Array.isArray(x))x.forEach(y=>walkE(y,f));else walkE(x,f)}});else if(v&&typeof v==='object'&&k!=='v')walkE(v,f)}};
+  const scan=(list,info)=>{list.forEach(s=>{
+    if(s.k==='for'||s.k==='while')info.loop=true;
+    if(s.k==='def'){return}
+    walkE(s,n=>{if(n.k==='call'&&n.f&&n.f.k==='name'&&n.f.v===info.name)info.self=true});
+    ['body','orelse'].forEach(k=>{if(Array.isArray(s[k]))scan(s[k],info)});
+    if(s.tests)s.tests.forEach(t=>scan(t[1],info));
+  })};
+  prog.forEach(s=>{if(s.k==='def'){const info={name:s.name,params:s.params,self:false,loop:false};scan(s.body,info);defs.push(info)}});
+  return defs;
+}
+/* trace des appels : renvoie la liste d'événements call/ret */
+function trace(code,callSrc){
+  const I=load(code,{trace:true,maxSteps:200000});
+  guard(()=>I.evalExpr(callSrc));
+  return I.events;
+}
+return {load,evalIn,analyze,trace,repr,PyErr,eq,tname};
+})();
+
+
+/* ===== CONTENU : leçons ===== */
+const FACTO=`def facto(n):
+    if n == 0:
+        return 1
+    return n * facto(n - 1)`;
+const SOMME=`def somme_jusqua(n):
+    if n == 0:
+        return 0
+    return n + somme_jusqua(n - 1)`;
+const PROD=`def produit_tableau(t):
+    if len(t) == 0:
+        return 1
+    return t[0] * produit_tableau(t[1:])`;
+const FIBO=`def fibo(n):
+    if n == 0:
+        return 0
+    if n == 1:
+        return 1
+    return fibo(n - 1) + fibo(n - 2)`;
+const BIN=`def binaire(n):
+    if n < 2:
+        return str(n)
+    return binaire(n // 2) + str(n % 2)`;
+const PUIS=`def puissance(x, n):
+    if n == 0:
+        return 1
+    return x * puissance(x, n - 1)`;
+
+const LESSONS=[
+{id:'L0',n:'Les 4 définitions',sub:'Ce qu’il faut savoir réciter',sk:['dfRec','dfBase','dfRel','dfIter'],pages:[
+ {t:'Pourquoi commencer par là',h:`<p>Ton cours repose sur <b>4 notions</b>. Si tu les maîtrises avec tes propres mots, tout le reste (écrire, suivre, déboguer) devient logique :</p>
+ <ol><li><b>Fonction récursive</b> : une fonction qui s’appelle elle-même.</li><li><b>Cas de base</b> : le cas simple dont on connaît la réponse, qui arrête les appels.</li><li><b>Se rapprocher du cas de base</b> (relation de récurrence) : chaque appel traite un problème plus petit.</li><li><b>Fonction itérative</b> : une fonction qui ne s’appelle pas et répète avec une boucle.</li></ol>
+ <p class="note">Image à garder : des <b>poupées russes</b>. Pour savoir ce qu’il y a dans la grande poupée, tu ouvres la suivante, puis la suivante… jusqu’à la plus petite (elle ne s’ouvre pas : c’est le cas de base). Ouvrir une poupée = un appel récursif. Une poupée plus petite = un problème plus petit.</p>`},
+ {t:'1 et 2 : fonction récursive et cas de base',h:`<p>Regarde la factorielle : n! = n × (n−1) × … × 1.</p><pre><code>${FACTO}</code></pre>
+ <p>La dernière ligne contient <code>facto(n - 1)</code> : <b>la fonction s’appelle elle-même</b>. C’est ça, une fonction récursive.</p>
+ <p>Mais si elle ne faisait que ça, elle s’appellerait pour toujours. Le <code>if n == 0: return 1</code> est le <b>cas de base</b> : un cas si simple qu’on connaît la réponse sans rappeler la fonction. C’est la <b>condition d’arrêt</b>.</p>`,
+  ex:{q:'Avec tes mots : pourquoi une fonction récursive a-t-elle absolument besoin d’un cas de base ?',pts:['sans cas de base les appels ne s’arrêtent jamais','le cas de base donne une réponse directe, sans rappeler la fonction'],model:'Sans cas de base, la fonction se rappelle sans fin (jusqu’à RecursionError). Le cas de base donne une réponse directe, sans nouvel appel : c’est lui qui arrête la chaîne d’appels et permet de remonter les résultats.'}},
+ {t:'3 : se rapprocher du cas de base',h:`<p>Avoir un cas de base ne suffit pas : il faut <b>l’atteindre</b>. À chaque appel, l’argument doit <b>se rapprocher du cas de base</b>.</p>
+ <p>Dans <code>facto(n - 1)</code>, n diminue de 1 à chaque appel : 4 → 3 → 2 → 1 → 0. On finit par tomber sur <code>n == 0</code>. ✔</p>
+ <p>Si on avait écrit <code>facto(n + 1)</code> : 4 → 5 → 6 → … on s’éloigne de 0, on ne l’atteint jamais ✘.</p>
+ <p>La <b>relation de récurrence</b> est la phrase qui relie le problème au problème plus petit : <code>n! = n × (n−1)!</code>.</p>`,
+  ex:{q:'Que se passe-t-il si l’appel récursif ne se rapproche pas du cas de base ? Donne un exemple.',pts:['les appels ne s’arrêtent pas / on n’atteint jamais le cas de base','RecursionError','exemple : facto(n + 1)'],model:'Le cas de base n’est jamais atteint, donc les appels s’empilent sans fin et Python lève RecursionError. Exemple : facto(n + 1) part de 4 puis 5, 6, 7… et s’éloigne de 0.'}},
+ {t:'4 : fonction itérative',h:`<p>Une fonction <b>itérative</b> ne s’appelle pas elle-même : elle <b>répète</b> avec une boucle (<code>for</code> ou <code>while</code>).</p>
+ <pre><code>def facto_it(n):
+    resultat = 1
+    for i in range(1, n + 1):
+        resultat = resultat * i
+    return resultat</code></pre>
+ <p>Même résultat que <code>facto(n)</code>, autre manière de faire : <b>récursif = appels imbriqués</b>, <b>itératif = boucle</b>.</p>`,
+  ex:{q:'Écris ce qui change entre facto récursive et facto itérative (2 différences).',pts:['la récursive s’appelle elle-même, l’itérative utilise une boucle','la récursive empile des appels (mémoire O(n)), l’itérative garde une variable'],model:'La récursive s’appelle elle-même (avec un cas de base) ; l’itérative utilise une boucle et une variable qui accumule le résultat. La récursive empile un appel en mémoire par niveau (O(n)), l’itérative n’utilise qu’une variable (O(1)).'}}
+]},
+{id:'L1',n:'Penser récursif',sub:'Les 3 questions',sk:['rThink'],pages:[
+ {t:'La méthode : 3 questions',h:`<p>Avant d’écrire une seule ligne, réponds à <b>3 questions</b> :</p>
+ <ol><li><b>Cas de base</b> : quel est le cas le plus simple, dont je connais la réponse ?</li><li><b>Plus petit</b> : comment réduire mon problème d’un cran ?</li><li><b>Recomposer</b> : avec la réponse du problème plus petit, comment obtenir la mienne ?</li></ol>
+ <table class="tb"><tr><th>Fonction</th><th>1. Cas de base</th><th>2. Plus petit</th><th>3. Recomposer</th></tr>
+ <tr><td><code>facto(n)</code></td><td>n = 0 → 1</td><td>n − 1</td><td>n × facto(n−1)</td></tr>
+ <tr><td><code>somme_jusqua(n)</code></td><td>n = 0 → 0</td><td>n − 1</td><td>n + somme_jusqua(n−1)</td></tr>
+ <tr><td><code>puissance(x,n)</code></td><td>n = 0 → 1</td><td>n − 1</td><td>x × puissance(x,n−1)</td></tr>
+ <tr><td><code>produit_tableau(t)</code></td><td>t vide → 1</td><td>t[1:]</td><td>t[0] × produit_tableau(t[1:])</td></tr></table>`},
+ {t:'L’acte de foi',h:`<p>Le plus dur : écrire <code>facto(n - 1)</code> <b>sans savoir comment</b> il va calculer. L’astuce : <b>fais confiance</b>. Suppose que <code>facto(n - 1)</code> marche déjà et te donne la bonne valeur. Ton seul travail : en déduire <code>facto(n)</code>.</p>
+ <p>Exemple : on veut <code>somme_jusqua(5) = 1+2+3+4+5</code>. Si je <i>sais déjà</i> que <code>somme_jusqua(4) = 10</code>, alors la réponse est <code>5 + 10 = 15</code>. Voilà toute la relation de récurrence.</p>`,
+  ex:{q:'Pour somme_jusqua(6) : suppose que somme_jusqua(5) vaut 15. Que vaut somme_jusqua(6) et comment le déduis-tu ? Généralise avec n.',pts:['on ajoute 6 à somme_jusqua(5) → 21','relation générale : somme_jusqua(n) = n + somme_jusqua(n-1)'],model:'somme_jusqua(6) = 6 + somme_jusqua(5) = 6 + 15 = 21. En général : somme_jusqua(n) = n + somme_jusqua(n − 1), avec somme_jusqua(0) = 0.'}},
+ {t:'Le modèle de code',h:`<p>Toute fonction récursive simple a ce squelette :</p>
+ <pre><code>def f(donnees):
+    if cas_de_base:
+        return reponse_connue
+    return combiner(donnee, f(donnees_plus_petites))</code></pre>
+ <p>Remplis-le avec les 3 réponses et tu obtiens :</p><pre><code>${SOMME}</code></pre>
+ <p class="note">Piège n°1 : oublier le <code>return</code> devant l’appel récursif. Sans lui, la fonction renvoie <code>None</code>.</p>`}
+]},
+{id:'L2',n:'Suivre l’exécution',sub:'Pile, descente et remontée',sk:['rTrace'],pages:[
+ {t:'La pile d’appels',h:`<p>Quand <code>facto(4)</code> appelle <code>facto(3)</code>, il ne peut pas finir : il doit <b>attendre</b> la réponse. Python le met de côté dans la <b>pile d’appels</b> (comme une pile d’assiettes : on ajoute et on retire par le dessus).</p>
+ <p><b>Descente</b> : les appels s’empilent, rien n’est encore calculé. <b>Cas de base</b> : le dernier appel renvoie une valeur directe. <b>Remontée</b> : chaque appel reçoit la réponse de celui du dessus, calcule, et renvoie à son tour.</p>`},
+ {t:'Essaie : facto pas à pas',h:`<p>Avance étape par étape. Observe la pile à droite : combien d’appels sont en attente au plus haut ? Change le nombre pour voir l’effet.</p>`,st:{code:FACTO,calls:['facto(1)','facto(2)','facto(3)','facto(4)','facto(5)']}},
+ {t:'Essaie : somme et produit',h:`<p>Même schéma avec <code>somme_jusqua</code>. Remarque : le <b>nombre d’appels</b> = n + 1 (de n jusqu’à 0 compris).</p>`,st:{code:SOMME,calls:['somme_jusqua(2)','somme_jusqua(4)','somme_jusqua(5)']},
+  ex:{q:'Décris avec tes mots ce qui se passe quand facto(3) atteint facto(0) : qui renvoie quoi, dans quel ordre ?',pts:['facto(0) renvoie 1 en premier','facto(1) reçoit 1 et renvoie 1×1','puis facto(2) renvoie 2 puis facto(3) renvoie 6'],model:'facto(0) renvoie 1 directement (cas de base). Ensuite la remontée : facto(1) reçoit 1 et renvoie 1×1 = 1, facto(2) renvoie 2×1 = 2, puis facto(3) renvoie 3×2 = 6. Les appels se terminent dans l’ordre inverse de leur ouverture.'}}
+]},
+{id:'L3',n:'Écrire une fonction récursive',sub:'Exemples guidés, puis à toi',sk:['rWrite'],pages:[
+ {t:'Exemple résolu : somme_jusqua',h:`<p>On veut <code>somme_jusqua(n) = 0 + 1 + … + n</code>. Applique les 3 questions :</p>
+ <ol><li>Cas de base : <code>n == 0</code> → 0.</li><li>Plus petit : <code>n - 1</code>.</li><li>Recomposer : <code>n + somme_jusqua(n - 1)</code>.</li></ol><pre><code>${SOMME}</code></pre>
+ <p>Vérifie à la main avec n = 2 : <code>2 + somme_jusqua(1)</code> → <code>2 + (1 + somme_jusqua(0))</code> → <code>2 + (1 + 0)</code> = 3 ✔</p>`},
+ {t:'À compléter : puissance',h:`<p>Même schéma. Essaie de compléter dans ta tête <b>avant</b> de regarder :</p><pre><code>def puissance(x, n):
+    if n == ___:
+        return ___
+    return ___ * puissance(x, ___)</code></pre>
+ <details><summary>Voir la réponse</summary><pre><code>${PUIS}</code></pre><p>x⁰ = 1 (cas de base) et xⁿ = x × xⁿ⁻¹.</p></details>`,
+  ex:{q:'Pourquoi le cas de base de produit_tableau(t) renvoie 1 et pas 0 ?',pts:['1 est l’élément neutre de la multiplication','0 donnerait toujours un produit nul'],model:'1 est l’élément neutre de la multiplication : t[0] × 1 = t[0]. Avec 0, tout le produit vaudrait 0. (Même idée que 0 pour la somme.)'}},
+ {t:'Tableaux : t[0] et t[1:]',h:`<p>Pour un tableau, « plus petit » = le tableau sans son premier élément : <code>t[1:]</code>. Le premier élément est <code>t[0]</code>. Le cas de base est le tableau vide.</p><pre><code>${PROD}</code></pre>
+ <p>Pour <code>[2, 3, 4]</code> : <code>2 × produit([3,4])</code> → <code>2 × (3 × produit([4]))</code> → <code>2 × (3 × (4 × produit([])))</code> → <code>2×3×4×1 = 24</code>.</p>
+ <p class="note">Ensuite : à toi d’écrire (section « S’entraîner »). Si tu bloques, un indice est dispo, mais il fait baisser le résultat en « avec aide ».</p>`}
+]},
+{id:'L4',n:'Version itérative',sub:'Traduire récursif en boucle',sk:['iWrite','iMap'],pages:[
+ {t:'Le dictionnaire récursif → itératif',h:`<p>Une fonction itérative reprend les <b>mêmes idées</b> :</p>
+ <table class="tb"><tr><th>Récursif</th><th>Itératif</th></tr>
+ <tr><td>Cas de base (valeur connue)</td><td><b>Initialisation</b> de l’accumulateur (1 pour un produit, 0 pour une somme)</td></tr>
+ <tr><td>Appel sur un problème plus petit</td><td><b>Un tour de boucle</b></td></tr>
+ <tr><td>Recomposer : <code>n * f(n-1)</code></td><td>Mise à jour : <code>res = res * i</code></td></tr>
+ <tr><td>Se rapprocher du cas de base</td><td>Le compteur avance jusqu’à la fin de la boucle</td></tr></table>`},
+ {t:'Exemples résolus',h:`<pre><code>def somme_jusqua_it(n):
+    total = 0
+    for i in range(1, n + 1):
+        total = total + i
+    return total
+
+def produit_tableau_it(t):
+    p = 1
+    for x in t:
+        p = p * x
+    return p</code></pre><p>Remarque : <code>total</code> démarre à 0 (cas de base de la somme), <code>p</code> à 1 (cas de base du produit).</p>`,
+  ex:{q:'Pourquoi l’accumulateur d’un produit démarre-t-il à 1 et pas à 0 ?',pts:['1 est neutre pour la multiplication','avec 0 le résultat resterait 0'],model:'Parce que 1 est l’élément neutre de la multiplication : 1 × x = x. Si on démarrait à 0, 0 × x = 0 à chaque tour et le produit serait toujours nul. C’est le même rôle que le cas de base « tableau vide → 1 » en récursif.'}},
+ {t:'Quand on ne connaît pas n d’avance : while',h:`<p>Pour la somme des chiffres, on ne sait pas combien de chiffres il y a : on utilise <code>while</code>, et la <b>condition d’arrêt</b> joue le rôle du cas de base.</p>
+ <pre><code>def somme_chiffres_it(n):
+    total = 0
+    while n > 0:
+        total = total + n % 10
+        n = n // 10
+    return total</code></pre><p><code>n % 10</code> = dernier chiffre, <code>n // 10</code> = on le retire. Quand <code>n</code> vaut 0 : plus de chiffres, on s’arrête (comme le cas de base <code>n == 0</code>).</p>`}
+]},
+{id:'L5',n:'Fibonacci',sub:'Deux cas de base, deux appels',sk:['fibo'],pages:[
+ {t:'Deux cas de base, deux appels',h:`<p>fibo(n) = fibo(n−1) + fibo(n−2), avec fibo(0) = 0 et fibo(1) = 1.</p><pre><code>${FIBO}</code></pre>
+ <p>Pourquoi <b>deux</b> cas de base ? Parce que l’appel recule de 1 <i>et</i> de 2 : avec un seul cas de base, fibo(2) appellerait fibo(0) sans réponse connue. C’est de la <b>récursivité multiple</b> : plusieurs appels dans la même fonction.</p>`},
+ {t:'Compte les appels',h:`<p>Observe la pile pour <code>fibo(4)</code>. Combien d’appels au total ? Les mêmes valeurs sont recalculées plusieurs fois (fibo(2) apparaît 2 fois…).</p>`,st:{code:FIBO,calls:['fibo(2)','fibo(3)','fibo(4)','fibo(5)']}},
+ {t:'Pourquoi c’est lent, et la version itérative',h:`<p>Nombre d’appels : C(n) = 1 + C(n−1) + C(n−2) → <b>1, 1, 3, 5, 9, 15, 25…</b> pour n = 0, 1, 2, 3, 4, 5, 6. Il double presque à chaque étape : on dit <b>O(2ⁿ)</b> (le cours).</p>
+ <pre><code>def fibo_it(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a</code></pre>
+ <p>On garde seulement les <b>deux dernières valeurs</b> (a et b) et on avance : n tours, donc O(n). Le même calcul n’est jamais refait.</p>`,
+  ex:{q:'Explique pourquoi fibo récursive est lente alors que fibo itérative est rapide.',pts:['la récursive recalcule les mêmes valeurs plusieurs fois','O(2^n) contre O(n)','l’itérative garde les deux dernières valeurs'],model:'La version récursive refait plusieurs fois les mêmes calculs (fibo(2) est recalculé dans plusieurs branches) : le nombre d’appels double presque à chaque n, soit O(2ⁿ). L’itérative garde seulement les deux dernières valeurs et avance en n tours : O(n).'}}
+]},
+{id:'L6',n:'Les outils : % // tranches',sub:'Chiffres, tableaux, binaire',sk:['tools'],pages:[
+ {t:'Les chiffres d’un nombre',h:`<ul><li><code>1234 % 10</code> → <b>4</b> (le dernier chiffre)</li><li><code>1234 // 10</code> → <b>123</b> (on retire le dernier chiffre)</li></ul>
+ <p>C’est le « plus petit problème » pour les nombres :</p><pre><code>def somme_chiffres(n):
+    if n == 0:
+        return 0
+    return n % 10 + somme_chiffres(n // 10)</code></pre><p>Pour 114 : 4 + somme(11) → 4 + 1 + somme(1) → 4 + 1 + 1 + somme(0) = 6.</p>`},
+ {t:'Tableaux et chaînes : t[0], t[1:]',h:`<ul><li><code>t[0]</code> : le premier élément.</li><li><code>t[1:]</code> : tout sauf le premier (<code>[4,5,6,7][1:]</code> → <code>[5, 6, 7]</code>).</li><li>Pour une chaîne : <code>'hello'[1:]</code> → <code>'ello'</code>.</li></ul>
+ <p>La liste vide <code>[]</code> a <code>len(t) == 0</code> : c’est le cas de base naturel.</p>`},
+ {t:'Binaire : on divise par 2',h:`<p>10 en binaire : 10 = 5×2 + <b>0</b>, 5 = 2×2 + <b>1</b>, 2 = 1×2 + <b>0</b>, 1 = 0×2 + <b>1</b> → <code>1010</code> (restes lus en remontant).</p>
+ <pre><code>${BIN}</code></pre><p><code>n // 2</code> : le quotient (problème plus petit) ; <code>n % 2</code> : le dernier bit. On écrit les bits du quotient d’abord, puis le dernier.</p>`}
+]},
+{id:'L7',n:'Choisir et déboguer',sub:'Pièges classiques',sk:['bug','choose'],pages:[
+ {t:'Les 4 bugs classiques',h:`<ol><li><b>Pas de cas de base</b> → RecursionError.</li><li><b>L’appel ne se rapproche pas</b> (<code>n + 1</code> au lieu de <code>n - 1</code>) → RecursionError.</li><li><b>Mauvaise valeur de base</b> (renvoyer 0 pour un produit) → résultat faux.</li><li><b>Oubli du return</b> devant l’appel récursif → renvoie <code>None</code>.</li></ol>
+ <p>Réflexe de débogage : « Quel est le cas de base ? Est-ce que je l’atteins ? Que renvoie-t-il ? »</p>`},
+ {t:'Limites : pile et mémoire',h:`<p>Python autorise environ <b>1000 appels imbriqués</b> (<code>sys.getrecursionlimit()</code>). Au-delà : <code>RecursionError</code>. Chaque appel prend une case de pile : <b>O(n)</b> en mémoire. Une boucle n’utilise que quelques variables : <b>O(1)</b>.</p>`},
+ {t:'Récursif ou itératif ?',h:`<table class="tb"><tr><th></th><th>Récursif</th><th>Itératif</th></tr><tr><td>Mémoire</td><td>O(n) (pile)</td><td>souvent O(1)</td></tr><tr><td>Profondeur</td><td>limitée (~1000)</td><td>aucune limite</td></tr><tr><td>Lisibilité</td><td>très naturel si le problème se découpe en sous-problèmes (arbres, diviser pour régner)</td><td>naturel pour répéter n fois / parcourir</td></tr></table>`,
+  ex:{q:'Tu dois calculer facto(5000). Récursif ou itératif ? Pourquoi ?',pts:['itératif','la récursive dépasserait ~1000 appels (RecursionError)','l’itératif n’empile rien'],model:'Itératif : la version récursive ferait 5000 appels imbriqués, au-delà de la limite d’environ 1000, donc RecursionError (et O(n) en mémoire). La boucle n’empile rien.'}}
+]}];
+/* ===== CONTENU : compétences et exercices ===== */
+const SKILLS=[
+{id:'dfRec',n:'Définir : fonction récursive',les:'L0',rex:`Une fonction est <b>récursive</b> dès qu’elle <b>s’appelle elle-même</b> dans son propre code (ex. <code>facto(n-1)</code> dans <code>facto</code>). Ce n’est pas la présence d’une boucle ni d’un <code>if</code> qui compte, seulement l’auto-appel.`},
+{id:'dfBase',n:'Définir : cas de base',les:'L0',rex:`Le <b>cas de base</b> est le cas si simple qu’on donne la réponse <b>sans rappeler la fonction</b>. C’est la <b>condition d’arrêt</b> : sans lui, les appels ne s’arrêtent jamais (RecursionError). Dans <code>facto</code> : <code>if n == 0: return 1</code>.`},
+{id:'dfRel',n:'Définir : se rapprocher du cas de base',les:'L0',rex:`À chaque appel, l’argument doit <b>se rapprocher du cas de base</b> (n−1 vers 0, tableau plus court vers vide). Sinon on ne l’atteint jamais, même si un cas de base existe. La relation de récurrence relie le problème au problème plus petit : <code>n! = n × (n−1)!</code>.`},
+{id:'dfIter',n:'Définir : itératif vs récursif',les:'L0',rex:`<b>Récursif</b> : la fonction s’appelle elle-même. <b>Itératif</b> : elle ne s’appelle pas et répète avec une boucle (<code>for</code>/<code>while</code>). Le récursif empile des appels (mémoire O(n)), l’itératif garde quelques variables (O(1)).`},
+{id:'rThink',n:'Penser récursif (3 questions)',les:'L1',rex:`Trois questions : 1) quel est le <b>cas de base</b> (réponse connue) ? 2) comment obtenir un problème <b>plus petit</b> (n−1, <code>t[1:]</code>, <code>n//10</code>) ? 3) comment <b>recomposer</b> ma réponse à partir de celle du plus petit ? <b>Acte de foi</b> : suppose que l’appel sur le plus petit marche déjà.`},
+{id:'rTrace',n:'Suivre une exécution récursive',les:'L2',rex:`Descente : les appels s’<b>empilent</b> en attente (aucun calcul fini). Au cas de base : première vraie valeur. Remontée : chaque appel reçoit la valeur de l’appel du dessus, calcule, renvoie. Pour <code>facto(n)</code> il y a <b>n + 1 appels</b> (n, n−1, …, 0). Pour calculer : écris <code>facto(3) = 3 × facto(2)</code> et développe jusqu’à la base, puis remonte.`},
+{id:'rWrite',n:'Écrire une fonction récursive',les:'L3',rex:`Applique toujours : <b>1.</b> cas de base (<code>if … : return …</code>) <b>2.</b> plus petit (<code>n - 1</code>, <code>t[1:]</code>, <code>n // 10</code>) <b>3.</b> recomposer avec <code>return … + f(plus_petit)</code>. Pièges : oublier le <code>return</code>, mauvais élément neutre (0 pour une somme, 1 pour un produit), ne pas diminuer l’argument.`},
+{id:'iWrite',n:'Écrire une fonction itérative',les:'L4',rex:`Modèle : <code>res = valeur_du_cas_de_base</code> (0 pour une somme, 1 pour un produit, '' pour du texte) ; une boucle qui met à jour <code>res</code> à chaque tour ; <code>return res</code>. Pas d’appel à la fonction elle-même ! Si le nombre de tours est connu : <code>for … in range(…)</code>, sinon <code>while</code> avec une condition d’arrêt.`},
+{id:'iMap',n:'Traduire récursif → itératif',les:'L4',rex:`Cas de base → <b>initialisation</b> de l’accumulateur. Appel récursif sur plus petit → <b>un tour de boucle</b>. Recomposer (<code>n * f(n-1)</code>) → mise à jour (<code>res = res * i</code>). Arrêt de la récursion → fin de la boucle.`},
+{id:'fibo',n:'Fibonacci : deux appels',les:'L5',rex:`fibo(n) = fibo(n−1) + fibo(n−2), <b>2 cas de base</b> (0 et 1). Nombre d’appels C(n) = 1 + C(n−1) + C(n−2) : 1, 1, 3, 5, 9, 15… Les mêmes valeurs sont recalculées → O(2ⁿ). L’itératif garde (a, b) → O(n).`},
+{id:'tools',n:'Outils : %, //, tranches, binaire',les:'L6',rex:`<code>n % 10</code> = dernier chiffre ; <code>n // 10</code> = on retire le dernier chiffre. <code>t[0]</code> = premier ; <code>t[1:]</code> = le reste. Binaire : <code>n // 2</code> = quotient (plus petit), <code>n % 2</code> = dernier bit, ajouté <b>après</b> le binaire du quotient.`},
+{id:'bug',n:'Trouver et corriger un bug',les:'L7',rex:`Checklist : <b>(1)</b> y a-t-il un cas de base ? <b>(2)</b> l’appel se rapproche-t-il du cas de base ? <b>(3)</b> la valeur de base est-elle neutre (0 somme, 1 produit) ? <b>(4)</b> y a-t-il un <code>return</code> devant l’appel récursif ?`},
+{id:'choose',n:'Choisir récursif ou itératif',les:'L7',rex:`Récursif : mémoire O(n), limite ≈ 1000 appels (RecursionError), très lisible pour les problèmes qui se découpent. Itératif : O(1) en mémoire, pas de limite de profondeur, un peu plus rapide.`}
+];
+
+const W=(id,sk,fn,desc,tests,must,sol,scaf,hints,o)=>Object.assign({id,sk,ty:'write',fn,desc,tests,must,sol,scaf,starter:sol.split('\n')[0]+'\n    ',hints},o||{});
+const ITEMS=[
+/* --- dfRec --- */
+{id:'dr1',sk:'dfRec',ty:'text',q:'Écris la définition d’une <b>fonction récursive</b>.',pts:['c’est une fonction (ou un sous-programme)','qui s’appelle elle-même'],model:'Une fonction (sous-programme) récursive est une fonction qui s’appelle elle-même.'},
+{id:'dr2',sk:'dfRec',ty:'mcq',q:'Laquelle de ces fonctions est <b>récursive</b> ?',opts:['def f(n):\n    s = 0\n    for i in range(n):\n        s += i\n    return s','def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)','def f(n):\n    return n * 2','def f(n):\n    return abs(n)'],ok:1,fb:['Elle a une boucle mais ne s’appelle pas : elle est itérative.',null,'Elle ne s’appelle pas.','Elle appelle abs, une autre fonction, pas elle-même.']},
+{id:'dr3',sk:'dfRec',ty:'mcq',q:'Une fonction qui contient une boucle <code>for</code> peut-elle être récursive ?',opts:['Non, boucle et récursivité sont incompatibles','Oui, si elle s’appelle elle-même ; la boucle n’est pas le critère','Oui, toute fonction avec une boucle est récursive','Non, car une fonction récursive ne contient jamais de <code>if</code>'],ok:1,fb:['Elles peuvent coexister ; le critère est l’auto-appel.',null,'Faux : sans auto-appel elle est itérative.','Faux : le cas de base est justement un <code>if</code>.']},
+{id:'dr4',sk:'dfRec',ty:'text',q:'Avec tes mots, donne <b>un exemple</b> de fonction récursive (nom + ligne qui prouve qu’elle est récursive).',pts:['une fonction connue (facto, somme, fibo…)','la ligne où elle s’appelle elle-même, ex. facto(n - 1)'],model:'Exemple : facto(n) contient « return n * facto(n - 1) » : elle s’appelle elle-même.'},
+/* --- dfBase --- */
+{id:'db1',sk:'dfBase',ty:'text',q:'À quoi sert le <b>cas de base</b> d’une fonction récursive ?',pts:['c’est le cas simple dont on connaît la réponse','c’est la condition d’arrêt','il ne rappelle plus la fonction'],model:'Le cas de base est le cas simple dont on connaît directement la réponse. C’est la condition d’arrêt : quand il est atteint, la fonction renvoie une valeur sans rappeler la fonction récursive.'},
+{id:'db2',sk:'dfBase',ty:'mcq',q:'Dans <code>facto</code> ci-dessous, quelle ligne est le <b>cas de base</b> ?',code:FACTO,opts:['<code>return n * facto(n - 1)</code>','<code>if n == 0: return 1</code>','<code>def facto(n):</code>','<code>n - 1</code>'],ok:1,fb:['C’est le cas récursif (la fonction se rappelle).',null,'C’est seulement l’en-tête.','C’est ce qui fait avancer vers le cas de base.']},
+{id:'db3',sk:'dfBase',ty:'mcq',q:'Que se passe-t-il si une fonction récursive n’a <b>aucun</b> cas de base ?',opts:['Elle renvoie 0','Elle renvoie None','Elle s’appelle sans fin jusqu’à <code>RecursionError</code>','Python l’arrête proprement sans erreur'],ok:2,fb:['Rien ne renvoie de valeur : il n’y a pas d’arrêt.','None ne vient que d’une fin de fonction sans return.',null,'Python lève RecursionError au bout d’environ 1000 appels.']},
+{id:'db4',sk:'dfBase',ty:'mcq',q:'Pourquoi Fibonacci a-t-il <b>deux</b> cas de base (n = 0 et n = 1) ?',opts:['Pour aller plus vite','Parce que l’appel recule de 1 et de 2 : on a besoin des deux premières valeurs','Parce que Fibonacci est toujours pair','Ce n’est pas nécessaire, un seul suffit'],ok:1,fb:['Cela n’accélère rien.',null,'Aucun rapport.','Avec seulement n==0, fibo(1) appellerait fibo(-1)… jamais d’arrêt.']},
+/* --- dfRel --- */
+{id:'dl1',sk:'dfRel',ty:'text',q:'Que doit faire <b>chaque appel récursif</b> par rapport au cas de base ? Et sinon ?',pts:['se rapprocher du cas de base (problème plus petit)','sinon on ne l’atteint jamais','RecursionError / les appels ne s’arrêtent pas'],model:'Chaque appel doit se rapprocher du cas de base (problème plus petit, similaire). Sinon le cas de base n’est jamais atteint, les appels ne s’arrêtent pas et Python lève RecursionError.'},
+{id:'dl2',sk:'dfRel',ty:'mcq',q:'Laquelle de ces relations <b>ne se rapproche pas</b> du cas de base (n == 0) ?',opts:['facto(n) = n × facto(n − 1)','somme(n) = n + somme(n − 1)','facto(n) = n × facto(n + 1)','puissance(x, n) = x × puissance(x, n − 1)'],ok:2,fb:['n diminue vers 0.','n diminue vers 0.',null,'n diminue vers 0.']},
+{id:'dl3',sk:'dfRel',ty:'mcq',q:'La <b>relation de récurrence</b> de la factorielle est…',opts:['n! = n + (n−1)!','n! = n × (n−1)!','n! = (n−1) × (n−2)','n! = n × n'],ok:1,fb:['Addition ≠ produit.',null,'Ce n’est pas la définition.','Pas de récurrence ici.']},
+{id:'dl4',sk:'dfRel',ty:'mcq',q:'Cette fonction a un cas de base, mais elle plante. Pourquoi ?<pre><code>def f(n):\n    if n == 0:\n        return 0\n    return 1 + f(n + 1)</code></pre>',opts:['Le cas de base est faux','Elle ne se rapproche pas du cas de base : n grandit','Il manque un else','return 1 + … est interdit'],ok:1,fb:['Le cas de base est correct mais jamais atteint.',null,'else n’est pas nécessaire.','C’est autorisé.']},
+/* --- dfIter --- */
+{id:'di1',sk:'dfIter',ty:'text',q:'Quelle est la différence entre une fonction <b>récursive</b> et une fonction <b>itérative</b> ?',pts:['la récursive s’appelle elle-même','l’itérative ne s’appelle pas','l’itérative utilise une boucle'],model:'Une fonction récursive s’appelle elle-même. Une fonction itérative ne s’appelle pas : elle répète avec une boucle (for ou while).'},
+{id:'di2',sk:'dfIter',ty:'mcq',q:'Quelle fonction est <b>itérative</b> ?',opts:['def f(n):\n    return 1 if n == 0 else n * f(n - 1)','def f(n):\n    r = 1\n    while n > 0:\n        r = r * n\n        n = n - 1\n    return r','def f(n):\n    if n == 0:\n        return 0\n    return f(n - 1) + n','def f(n):\n    return f(n)'],ok:1,fb:['Elle s’appelle : récursive.',null,'Elle s’appelle : récursive.','Elle s’appelle : récursive (et ne finit jamais).']},
+{id:'di3',sk:'dfIter',ty:'mcq',q:'Mémoire utilisée pour calculer <code>facto(n)</code> :',opts:['récursif O(1), itératif O(n)','récursif O(n) (une case de pile par appel), itératif O(1)','les deux O(n)','les deux O(1)'],ok:1,fb:['C’est l’inverse.',null,'L’itératif n’empile rien.','Le récursif empile n appels.']},
+{id:'di4',sk:'dfIter',ty:'text',q:'Compare récursif et itératif sur <b>la mémoire</b> et la <b>limite d’appels</b> en Python.',pts:['récursif : une case de pile par appel, O(n)','itératif : O(1)','limite d’environ 1000 appels → RecursionError'],model:'Récursif : une case de pile par appel (O(n)), et Python limite à environ 1000 appels imbriqués (RecursionError). Itératif : quelques variables, O(1), pas de limite de profondeur.'},
+/* --- rThink --- */
+{id:'rt1',sk:'rThink',ty:'mcq',q:'<code>somme_jusqua(n)</code> : quelle est la bonne relation de récurrence ?',opts:['somme_jusqua(n) = n × somme_jusqua(n − 1)','somme_jusqua(n) = n + somme_jusqua(n − 1)','somme_jusqua(n) = somme_jusqua(n − 1) − n','somme_jusqua(n) = n + somme_jusqua(n + 1)'],ok:1,fb:['× donnerait une factorielle.',null,'On ajoute n, on ne le retire pas.','n + 1 s’éloigne de 0.']},
+{id:'rt2',sk:'rThink',ty:'mcq',q:'<code>produit_tableau(t)</code> : quel est le <b>cas de base</b> ?',opts:['t vide → 0','t vide → 1','t[0] == 1 → 1','len(t) == 1 → t'],ok:1,fb:['0 annulerait tout le produit.',null,'Ce n’est pas un cas d’arrêt valable.','Renvoie un tableau au lieu d’un nombre.']},
+{id:'rt3',sk:'rThink',ty:'mcq',q:'<code>puissance(x, n)</code> : cas de base et relation ?',opts:['n == 0 → 1 ; x × puissance(x, n − 1)','n == 0 → 0 ; x + puissance(x, n − 1)','x == 0 → 1 ; puissance(x − 1, n)','n == 1 → x ; puissance(x, n) × x'],ok:0,fb:[null,'x⁰ vaut 1, pas 0, et on multiplie.','On diminue l’exposant, pas x.','puissance(x, n) s’appelle avec le même n : jamais plus petit.']},
+{id:'rt4',sk:'rThink',ty:'text',q:'Quelles sont les <b>3 questions</b> à se poser avant d’écrire une fonction récursive ?',pts:['quel est le cas de base (réponse connue)','comment obtenir un problème plus petit','comment recomposer la réponse avec celle du plus petit'],model:'1) Quel est le cas de base ? 2) Comment réduire le problème (plus petit) ? 3) Comment utiliser la réponse du problème plus petit pour obtenir la mienne ?'},
+{id:'rt5',sk:'rThink',ty:'mcq',q:'On veut <code>longueur(t)</code> sans utiliser <code>len</code>. Quelle relation ?',opts:['longueur(t) = 1 + longueur(t[1:]), longueur([]) = 0','longueur(t) = t[0] + longueur(t[1:])','longueur(t) = longueur(t) + 1','longueur(t) = 1 + longueur(t[0])'],ok:0,fb:[null,'On ajoute la valeur, pas 1 par élément.','S’appelle avec le même t.','t[0] n’est pas un tableau.']},
+/* --- rTrace --- */
+{id:'tr1',sk:'rTrace',ty:'predict',code:FACTO,expr:'facto(5)',kind:'value'},
+{id:'tr2',sk:'rTrace',ty:'predict',code:FACTO,expr:'facto(4)',kind:'calls'},
+{id:'tr3',sk:'rTrace',ty:'predict',code:SOMME,expr:'somme_jusqua(4)',kind:'value'},
+{id:'tr4',sk:'rTrace',ty:'predict',code:'def mystere(n):\n    if n == 0:\n        return 0\n    return mystere(n - 1) + 2',expr:'mystere(4)',kind:'value'},
+{id:'tr5',sk:'rTrace',ty:'predict',code:PUIS,expr:'puissance(2, 5)',kind:'calls'},
+{id:'tr6',sk:'rTrace',ty:'mcq',q:'Pour <code>facto(3)</code>, quel appel <b>renvoie sa valeur en premier</b> ?',opts:['facto(3)','facto(2)','facto(1)','facto(0)'],ok:3,fb:['Il est le premier ouvert mais le dernier fermé.','Il attend facto(1).','Il attend facto(0).',null]},
+{id:'tr7',sk:'rTrace',ty:'mcq',q:'Pendant la <b>descente</b> (avant le cas de base), que se passe-t-il ?',opts:['Les résultats sont calculés','Les appels s’empilent en attente, sans résultat','La pile se vide','Python renvoie None'],ok:1,fb:['Les calculs se font à la remontée.',null,'Elle se vide à la remontée.','Rien n’est renvoyé avant le cas de base.']},
+/* --- rWrite --- */
+W('rw1','rWrite','somme_jusqua','Écris <code>somme_jusqua(n)</code> : renvoie 0 + 1 + … + n, <b>récursivement</b>.',[['somme_jusqua(0)','0'],['somme_jusqua(1)','1'],['somme_jusqua(5)','15'],['somme_jusqua(10)','55']],'rec',SOMME,'def somme_jusqua(n):\n    if n == 0:\n        return 0\n    ',['Cas de base : que vaut la somme jusqu’à 0 ?','Plus petit : somme_jusqua(n - 1).','Recompose : n + somme_jusqua(n - 1).']),
+W('rw2','rWrite','puissance','Écris <code>puissance(x, n)</code> (xⁿ, n entier ≥ 0), <b>récursivement</b>.',[['puissance(2, 0)','1'],['puissance(2, 5)','32'],['puissance(3, 3)','27'],['puissance(5, 1)','5']],'rec',PUIS,'def puissance(x, n):\n    if n == 0:\n        return 1\n    ',['x⁰ = 1.','On diminue l’exposant : puissance(x, n - 1).','x * puissance(x, n - 1).']),
+W('rw3','rWrite','produit_tableau','Écris <code>produit_tableau(t)</code> : le produit des éléments de t, <b>récursivement</b> (utilise <code>t[0]</code> et <code>t[1:]</code>).',[['produit_tableau([])','1'],['produit_tableau([5])','5'],['produit_tableau([2, 3, 4])','24'],['produit_tableau([1, 2, 3, 4])','24']],'rec',PROD,'def produit_tableau(t):\n    if len(t) == 0:\n        return 1\n    ',['Cas de base : tableau vide, élément neutre de ×.','Plus petit : t[1:].','t[0] * produit_tableau(t[1:]).']),
+W('rw4','rWrite','facto','Écris <code>facto(n)</code> (n!), <b>récursivement</b>.',[['facto(0)','1'],['facto(1)','1'],['facto(5)','120'],['facto(6)','720']],'rec',FACTO,'def facto(n):\n    if n == 0:\n        return 1\n    ',['0! = 1.','Plus petit : n - 1.','n * facto(n - 1).']),
+W('rw5','rWrite','somme_chiffres','Écris <code>somme_chiffres(n)</code> : somme des chiffres de n (entier ≥ 0), <b>récursivement</b> (utilise <code>% 10</code> et <code>// 10</code>).',[['somme_chiffres(0)','0'],['somme_chiffres(7)','7'],['somme_chiffres(114)','6'],['somme_chiffres(9999)','36']],'rec','def somme_chiffres(n):\n    if n == 0:\n        return 0\n    return n % 10 + somme_chiffres(n // 10)','def somme_chiffres(n):\n    if n == 0:\n        return 0\n    ',['Cas de base : n == 0 → 0.','Dernier chiffre : n % 10 ; reste : n // 10.','n % 10 + somme_chiffres(n // 10).']),
+W('rw6','rWrite','binaire','Écris <code>binaire(n)</code> : renvoie l’écriture binaire de n (entier ≥ 0) sous forme de <b>chaîne</b>, récursivement.',[['binaire(0)',"'0'"],['binaire(1)',"'1'"],['binaire(2)',"'10'"],['binaire(10)',"'1010'"],['binaire(37)',"'100101'"]],'rec',BIN,'def binaire(n):\n    if n < 2:\n        return str(n)\n    ',['Cas de base : n < 2 → str(n).','Quotient : n // 2 ; dernier bit : n % 2.','binaire(n // 2) + str(n % 2).']),
+W('rw7','rWrite','longueur','Écris <code>longueur(t)</code> : nombre d’éléments de t <b>sans utiliser len</b>, récursivement.',[['longueur([])','0'],['longueur([4])','1'],['longueur([4, 5, 6])','3']],'rec','def longueur(t):\n    if t == []:\n        return 0\n    return 1 + longueur(t[1:])','def longueur(t):\n    if t == []:\n        return 0\n    ',['Cas de base : tableau vide → 0.','Plus petit : t[1:].','1 + longueur(t[1:]).']),
+/* --- iWrite --- */
+W('iw1','iWrite','facto_it','Écris <code>facto_it(n)</code> (n!) <b>avec une boucle</b>, sans t’appeler.',[['facto_it(0)','1'],['facto_it(1)','1'],['facto_it(5)','120'],['facto_it(7)','5040']],'iter','def facto_it(n):\n    res = 1\n    for i in range(1, n + 1):\n        res = res * i\n    return res','def facto_it(n):\n    res = 1\n    for i in range(1, n + 1):\n        ',['Accumulateur initialisé à 1 (cas de base).','Boucle de 1 à n inclus : range(1, n + 1).','res = res * i, puis return res.']),
+W('iw2','iWrite','somme_jusqua_it','Écris <code>somme_jusqua_it(n)</code> <b>avec une boucle</b>.',[['somme_jusqua_it(0)','0'],['somme_jusqua_it(4)','10'],['somme_jusqua_it(10)','55']],'iter','def somme_jusqua_it(n):\n    total = 0\n    for i in range(1, n + 1):\n        total = total + i\n    return total','def somme_jusqua_it(n):\n    total = 0\n    for i in range(1, n + 1):\n        ',['Accumulateur à 0.','for i in range(1, n + 1)','total = total + i.']),
+W('iw3','iWrite','puissance_it','Écris <code>puissance_it(x, n)</code> <b>avec une boucle</b>.',[['puissance_it(2, 0)','1'],['puissance_it(2, 10)','1024'],['puissance_it(3, 4)','81']],'iter','def puissance_it(x, n):\n    res = 1\n    for _ in range(n):\n        res = res * x\n    return res','def puissance_it(x, n):\n    res = 1\n    for _ in range(n):\n        ',['Départ : 1 (x⁰).','On multiplie par x, n fois.','res = res * x.']),
+W('iw4','iWrite','produit_tableau_it','Écris <code>produit_tableau_it(t)</code> <b>avec une boucle</b>.',[['produit_tableau_it([])','1'],['produit_tableau_it([2, 3, 4])','24'],['produit_tableau_it([5])','5']],'iter','def produit_tableau_it(t):\n    p = 1\n    for x in t:\n        p = p * x\n    return p','def produit_tableau_it(t):\n    p = 1\n    for x in t:\n        ',['Départ à 1 (tableau vide).','for x in t:','p = p * x.']),
+W('iw5','iWrite','somme_chiffres_it','Écris <code>somme_chiffres_it(n)</code> avec un <b>while</b>.',[['somme_chiffres_it(0)','0'],['somme_chiffres_it(114)','6'],['somme_chiffres_it(9999)','36']],'iter','def somme_chiffres_it(n):\n    total = 0\n    while n > 0:\n        total = total + n % 10\n        n = n // 10\n    return total','def somme_chiffres_it(n):\n    total = 0\n    while n > 0:\n        ',['Condition de boucle : tant qu’il reste des chiffres (n > 0).','Ajoute n % 10.','Puis n = n // 10 (sinon boucle infinie !).']),
+W('iw6','iWrite','fibo_it','Écris <code>fibo_it(n)</code> (suite de Fibonacci, fibo(0)=0, fibo(1)=1) <b>avec une boucle</b>.',[['fibo_it(0)','0'],['fibo_it(1)','1'],['fibo_it(7)','13'],['fibo_it(10)','55']],'iter','def fibo_it(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a','def fibo_it(n):\n    a, b = 0, 1\n    for _ in range(n):\n        ',['Garde deux valeurs : a = fibo(0), b = fibo(1).','À chaque tour : (a, b) devient (b, a + b).','Renvoie a.']),
+W('iw7','iWrite','binaire_it','Écris <code>binaire_it(n)</code> : binaire de n (entier ≥ 0) en <b>chaîne</b>, avec une boucle (renvoie <code>\'0\'</code> pour 0).',[['binaire_it(0)',"'0'"],['binaire_it(2)',"'10'"],['binaire_it(10)',"'1010'"],['binaire_it(37)',"'100101'"]],'iter','def binaire_it(n):\n    if n == 0:\n        return \'0\'\n    s = \'\'\n    while n > 0:\n        s = str(n % 2) + s\n        n = n // 2\n    return s','def binaire_it(n):\n    if n == 0:\n        return \'0\'\n    s = \'\'\n    while n > 0:\n        ',['Construis la chaîne s en partant de \'\'.','Le dernier bit est n % 2, à placer DEVANT s.','s = str(n % 2) + s ; n = n // 2.']),
+/* --- iMap --- */
+{id:'im1',sk:'iMap',ty:'mcq',q:'Dans la version itérative, le <b>cas de base</b> récursif devient…',opts:['la condition du if dans la boucle','l’initialisation de l’accumulateur avant la boucle','le return final','un appel à la fonction'],ok:1,fb:['Pas vraiment : il devient la valeur de départ.',null,'Le return renvoie le résultat, pas le cas de base.','Pas d’appel en itératif.']},
+{id:'im2',sk:'iMap',ty:'mcq',q:'<code>return n * facto(n - 1)</code> devient, dans la boucle…',opts:['<code>res = res * i</code>','<code>res = 1</code>','<code>return res</code>','<code>facto(n - 1)</code>'],ok:0,fb:[null,'C’est l’initialisation.','C’est la sortie.','Pas d’appel en itératif.']},
+{id:'im3',sk:'iMap',ty:'text',q:'Pourquoi l’accumulateur d’un <b>produit</b> démarre-t-il à 1, et celui d’une <b>somme</b> à 0 ?',pts:['1 est neutre pour la multiplication, 0 pour l’addition','c’est le cas de base récursif (tableau vide)'],model:'Ce sont les éléments neutres : x × 1 = x et x + 0 = x. Ils correspondent au cas de base récursif (tableau vide → 1 pour un produit, 0 pour une somme).'},
+{id:'im4',sk:'iMap',ty:'mcq',q:'En récursif, <code>produit_tableau(t[1:])</code> avance vers le tableau vide. En itératif, qu’est-ce qui joue ce rôle ?',opts:['Le compteur / l’élément suivant du <code>for x in t</code> qui avance jusqu’à la fin','Le return','L’indentation','Une deuxième fonction'],ok:0,fb:[null,'Non.','Non.','Non.']},
+/* --- fibo --- */
+{id:'fb1',sk:'fibo',ty:'predict',code:FIBO,expr:'fibo(3)',kind:'calls'},
+{id:'fb2',sk:'fibo',ty:'predict',code:FIBO,expr:'fibo(4)',kind:'calls'},
+{id:'fb3',sk:'fibo',ty:'predict',code:FIBO,expr:'fibo(8)',kind:'value'},
+{id:'fb4',sk:'fibo',ty:'mcq',q:'Pourquoi <code>fibo</code> récursive est-elle <b>lente</b> ?',opts:['Elle utilise une boucle','Elle recalcule plusieurs fois les mêmes valeurs (≈ O(2ⁿ) appels)','Elle utilise trop de variables','Python est lent avec les nombres'],ok:1,fb:['Elle n’a pas de boucle.',null,'Ce n’est pas la raison.','Ce n’est pas la raison.']},
+W('fb5','fibo','fibo','Écris <code>fibo(n)</code> <b>récursivement</b> : fibo(0)=0, fibo(1)=1, sinon fibo(n−1)+fibo(n−2).',[['fibo(0)','0'],['fibo(1)','1'],['fibo(6)','8'],['fibo(10)','55']],'rec',FIBO,'def fibo(n):\n    if n == 0:\n        return 0\n    if n == 1:\n        return 1\n    ',['Deux cas de base : 0 → 0, 1 → 1.','Deux appels.','fibo(n - 1) + fibo(n - 2).']),
+/* --- tools --- */
+{id:'to1',sk:'tools',ty:'predict',code:'',expr:'1234 % 10',kind:'value'},
+{id:'to2',sk:'tools',ty:'predict',code:'',expr:'1234 // 10',kind:'value'},
+{id:'to3',sk:'tools',ty:'predict',code:'',expr:'[4, 5, 6, 7][1:]',kind:'value'},
+{id:'to4',sk:'tools',ty:'predict',code:'',expr:"'hello'[1:]",kind:'value'},
+{id:'to5',sk:'tools',ty:'predict',code:'def mystere(n):\n    if n < 10:\n        return n\n    return mystere(n // 10)',expr:'mystere(7352)',kind:'value'},
+{id:'to6',sk:'tools',ty:'predict',code:BIN,expr:'binaire(6)',kind:'value'},
+{id:'to7',sk:'tools',ty:'mcq',q:'Quelle expression <b>retire le dernier chiffre</b> de n ?',opts:['n % 10','n // 10','n / 10','n - 1'],ok:1,fb:['C’est le dernier chiffre lui-même.',null,'Donne un décimal (ex. 123.4).','Retire 1, pas un chiffre.']},
+/* --- bug --- */
+{id:'bg1',sk:'bug',ty:'mcq',q:'Pourquoi cette fonction provoque-t-elle <code>RecursionError</code> ?<pre><code>def facto(n):\n    return n * facto(n - 1)</code></pre>',opts:['Il manque le cas de base','Il manque un return','n - 1 est interdit','La multiplication est mauvaise'],ok:0,fb:[null,'Le return est là.','C’est correct en soi.','Ce n’est pas le problème.']},
+{id:'bg2',sk:'bug',ty:'mcq',q:'Que renvoie <code>facto(3)</code> ?<pre><code>def facto(n):\n    if n == 0:\n        return 1\n    n * facto(n - 1)</code></pre>',opts:['6','None','1','Une erreur de syntaxe'],ok:1,fb:['Il manque le return devant n * facto(n - 1).',null,'Le résultat n’est pas renvoyé.','La syntaxe est correcte.']},
+{id:'bg3',sk:'bug',ty:'mcq',q:'Que renvoie <code>produit([2, 3, 4])</code> ?<pre><code>def produit(t):\n    if len(t) == 0:\n        return 0\n    return t[0] * produit(t[1:])</code></pre>',opts:['24','0','9','None'],ok:1,fb:['Le cas de base renvoie 0 : tout est multiplié par 0.',null,'Ce n’est pas une somme.','Il y a bien un return.']},
+{id:'bg4',sk:'bug',ty:'mcq',q:'Cette somme boucle sans fin. Quelle ligne corriger ?<pre><code>def somme(n):\n    if n == 0:\n        return 0\n    return n + somme(n + 1)</code></pre>',opts:['<code>if n == 0:</code>','<code>return n + somme(n + 1)</code> → <code>somme(n - 1)</code>','<code>return 0</code>','<code>def somme(n):</code>'],ok:1,fb:['Le cas de base est bon.',null,'0 est la bonne base pour une somme.','En-tête correct.']},
+W('bg5','bug','puissance','<b>Corrige</b> cette fonction (elle ne finit jamais) pour que <code>puissance(x, n)</code> marche.',[['puissance(2, 0)','1'],['puissance(2, 5)','32'],['puissance(3, 3)','27']],'rec',PUIS,null,['Regarde l’appel récursif : l’exposant se rapproche-t-il de 0 ?','n + 1 s’éloigne de 0.','Remplace n + 1 par n - 1.'],{starter:'def puissance(x, n):\n    if n == 0:\n        return 1\n    return x * puissance(x, n + 1)'}),
+W('bg6','bug','produit_tableau','<b>Corrige</b> cette fonction : <code>produit_tableau([2, 3, 4])</code> devrait valoir 24.',[['produit_tableau([])','1'],['produit_tableau([2, 3, 4])','24'],['produit_tableau([5])','5']],'rec',PROD,null,['Teste à la main avec [5] : t[0] * produit([]).','Que renvoie le cas de base ?','Le cas de base doit renvoyer 1.'],{starter:'def produit_tableau(t):\n    if len(t) == 0:\n        return 0\n    return t[0] * produit_tableau(t[1:])'}),
+/* --- choose --- */
+{id:'ch1',sk:'choose',ty:'mcq',q:'Quelle est la profondeur d’appels récursifs imbriqués autorisée <b>par défaut</b> en Python ?',opts:['≈ 10','≈ 100','≈ 1000','Illimitée'],ok:2,fb:['Trop petit.','Trop petit.',null,'Au-delà de ≈ 1000, RecursionError.']},
+{id:'ch2',sk:'choose',ty:'mcq',q:'Tu dois calculer <code>somme_jusqua(100000)</code>. Quelle version ?',opts:['Récursive : plus élégante','Itérative : la récursive dépasserait la limite (RecursionError)','Les deux marchent pareil','Aucune ne marche'],ok:1,fb:['100 000 appels imbriqués > ≈ 1000.',null,'La récursive plante.','La boucle marche très bien.']},
+{id:'ch3',sk:'choose',ty:'mcq',q:'Complexité mémoire d’une fonction récursive qui fait n appels imbriqués :',opts:['O(1)','O(n) : une case de pile par appel','O(log n)','O(2ⁿ)'],ok:1,fb:['Cela, c’est l’itératif.',null,'Seulement pour l’exponentiation rapide.','C’est le nombre d’appels de fibo, pas la pile.']},
+{id:'ch4',sk:'choose',ty:'mcq',q:'Quand la récursivité est-elle <b>la plus naturelle</b> ?',opts:['Quand on répète n fois la même action','Quand le problème se découpe en sous-problèmes du même type (arbres, diviser pour régner)','Quand on veut économiser la mémoire','Quand n est très grand'],ok:1,fb:['Pour répéter, une boucle suffit.',null,'La récursivité consomme plus de mémoire.','Au contraire : risque de RecursionError.']}
+];
+
+/* ===== APP ===== */
+const DAY=864e5,IV=[0,1,3,7,14],KEY='tuteur-rec-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const skOf=id=>SKILLS.find(s=>s.id===id),lsOf=id=>LESSONS.find(l=>l.id===id);
+const itemOf=id=>ITEMS.find(i=>i.id===id);
+const hc=i=>'--hc:var(--h'+(i%8)+')';
+const blank=()=>({u:0,sk:{},pg:{},tx:{},exam:'',n:0});
+let S=(function(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.sk)return Object.assign(blank(),r)}catch(e){}return blank()})();
+let dbRef=null,dbReady=false,VIEW={v:'home'},SES=null,syncMsg='';
+function lsSet(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let pushT=null;
+function save(){S.u=Date.now();lsSet();if(dbReady){clearTimeout(pushT);pushT=setTimeout(pushDb,700)}}
+async function pushDb(){try{await dbRef.set({u:S.u,json:JSON.stringify(S)});syncMsg='Synchronisé'}catch(e){syncMsg='Sauvegardé sur cet appareil'}const e=$('#sync');if(e)e.textContent=syncMsg}
+function sks(id){return S.sk[id]||(S.sk[id]={lv:0,due:0,seen:{},fails:0,n:0})}
+function exLeft(){if(!S.exam)return null;const d=Math.ceil((new Date(S.exam+'T23:59:00')-Date.now())/DAY);return d}
+function ivDays(lv){let d=IV[lv];const e=exLeft();if(e!==null&&e>0)d=Math.min(d,Math.max(1,Math.floor(e*.3)));return d}
+function isDue(id){const s=S.sk[id];return !!s&&s.n>0&&s.due<=Date.now()}
+function fmtDue(id){const s=S.sk[id];if(!s||!s.n)return 'pas encore vu';if(s.due<=Date.now())return 'à revoir maintenant';const d=Math.ceil((s.due-Date.now())/DAY);return 'revoir dans '+d+' j'}
+function mastery(l){const a=l.sk.map(id=>(S.sk[id]?S.sk[id].lv:0)/4);return a.reduce((x,y)=>x+y,0)/a.length}
+function lessonRead(l){return (S.pg[l.id]||0)>=l.pages.length}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- navigation ---------- */
+function go(v,p){VIEW=Object.assign({v},p||{});render();window.scrollTo(0,0)}
+function render(){
+  const m=$('#app');
+  if(VIEW.v==='home')m.innerHTML=homeHTML();
+  else if(VIEW.v==='lesson')lessonView(m);
+  else if(VIEW.v==='sess')sessView(m);
+  else if(VIEW.v==='end')endView(m);
+  bindCommon();
+}
+function bindCommon(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const a=b.dataset.go.split(':');if(a[0]==='lesson')go('lesson',{id:a[1],p:+(a[2]||0)});else if(a[0]==='train')startSession('lesson',a[1]);else if(a[0]==='review')startSession('review');else if(a[0]==='mix')startSession('mix');else go(a[0])})}
+
+/* ---------- accueil ---------- */
+function nextAction(){
+  const due=SKILLS.filter(s=>isDue(s.id));
+  if(due.length)return {k:'review',t:'Réviser ('+due.length+' à revoir)',d:'Tes compétences à rafraîchir maintenant.'};
+  const nl=LESSONS.find(l=>!lessonRead(l));
+  if(nl)return {k:'lesson:'+nl.id+':'+Math.min(S.pg[nl.id]||0,nl.pages.length-1),t:(S.pg[nl.id]?'Reprendre':'Commencer')+' : '+nl.n,d:nl.sub};
+  const w=LESSONS.slice().sort((a,b)=>mastery(a)-mastery(b))[0];
+  return {k:'train:'+w.id,t:'S’entraîner : '+w.n,d:'Ta leçon la moins maîtrisée.'};
+}
+function homeHTML(){
+  const na=nextAction(),e=exLeft();
+  const seen=SKILLS.filter(s=>S.sk[s.id]&&S.sk[s.id].n>0).length;
+  const lessons=LESSONS.map((l,i)=>{const m=Math.round(mastery(l)*100);return `<div class="lcard" style="${hc(i)}"><div class="no" aria-hidden="true">${i}</div><div><h3>${esc(l.n)}</h3><div class="mut small">${esc(l.sub)}</div></div>
+   <div class="meter" role="img" aria-label="Maîtrise ${m} %"><i style="width:${m}%"></i></div>
+   <div class="acts"><button class="btn" data-go="lesson:${l.id}:0">${lessonRead(l)?'Relire':'Leçon'}</button><button class="btn" data-go="train:${l.id}">S’entraîner</button>${lessonRead(l)?'<span class="chip g">lue</span>':'<span class="chip m">à lire</span>'}${m>=75?'<span class="chip g">maîtrisée</span>':''}</div></div>`}).join('');
+  const skills=SKILLS.map(s=>{const st=S.sk[s.id]||{lv:0};return `<div class="sk"><div>${esc(s.n)}<div class="mut" style="font-size:12.5px">${fmtDue(s.id)}</div></div><div class="dots" role="img" aria-label="niveau ${st.lv} sur 4">${[1,2,3,4].map(k=>`<i class="${st.lv>=k?'on':''}"></i>`).join('')}</div></div>`}).join('');
+  return `<div class="top"><div class="hero"><h1>Comprendre la <span>récursivité</span></h1><p class="sub">Définitions, récursif, itératif : je t’accompagne pas à pas. Tu écris du code, il est exécuté pour de vrai. Si tu rates, je réexplique et tu retrouves l’exercice plus tard sous une autre forme.</p></div><span class="sync" id="sync">${syncMsg}</span></div>
+  <div class="card"><h2>${esc(na.t)}</h2><p class="mut" style="margin:0 0 14px">${esc(na.d)}</p><div class="row"><button class="btn pri big" data-go="${na.k.startsWith('lesson')||na.k.startsWith('train')?na.k:na.k}">Y aller</button>${seen>=3?'<button class="btn" data-go="mix">Défi mélangé</button>':''}</div>
+  <div class="set"><label for="exam">Date de l’examen (optionnel) :</label><input type="date" id="exam" value="${esc(S.exam)}">${e!==null?`<span class="mut">${e>0?'dans '+e+' j : les révisions sont rapprochées':'passé'}</span>`:''}</div></div>
+  <div class="home"><div class="col"><h2 style="margin:6px 0 0">Ton parcours</h2>${lessons}</div>
+  <div class="col"><div class="card"><h2>Tes compétences</h2><p class="mut small" style="margin:0 0 6px">Chaque réussite sans aide fait monter le niveau (4 cases) et espace la prochaine révision : demain, 3 j, 7 j, 14 j.</p>${skills}</div>
+  <div class="card prose"><h2>Pourquoi ça marche</h2><ul class="small"><li><b>Tu écris et tu te testes</b> au lieu de relire : le test actif est l’une des techniques les plus efficaces (Dunlosky et al., 2013).</li><li><b>Exemples résolus, puis exercices à trous, puis à toi</b> : on réduit l’aide progressivement (effet des exemples résolus).</li><li><b>Tu t’expliques avec tes mots</b>, puis tu compares à un modèle (auto-explication).</li><li><b>Réviser après un délai</b>, et pas tout d’un coup, ancre mieux (Cepeda et al., 2008 ; Rawson et Dunlosky, 2022).</li></ul>
+  <p class="mut small">Limites : l’interpréteur ne gère qu’un sous-ensemble de Python (pas de compréhensions de liste, de dictionnaires ni de lambda). Les réponses rédigées sont auto-évaluées avec une grille. Les délais (1, 3, 7, 14 jours) sont un schéma simple, pas un algorithme optimisé. Un examen proche raccourcit les délais.</p>
+  <ul class="src small"><li><a href="https://www.psychologicalscience.org/publications/journals/pspi/learning-techniques.html" target="_blank" rel="noopener">Dunlosky et al., 2013, Improving students’ learning</a></li><li><a href="https://journals.sagepub.com/doi/full/10.1177/09637214221100484" target="_blank" rel="noopener">Rawson et Dunlosky, 2022, successive relearning</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/19076480/" target="_blank" rel="noopener">Cepeda et al., 2008, espacement optimal</a></li></ul></div></div></div>`;
+}
+document.addEventListener('change',e=>{if(e.target.id==='exam'){S.exam=e.target.value;save();render()}});
+
+/* ---------- leçons ---------- */
+function lessonView(m){
+  const li=LESSONS.findIndex(l=>l.id===VIEW.id),l=LESSONS[li],p=l.pages[VIEW.p];
+  const key=l.id+':'+VIEW.p,last=VIEW.p===l.pages.length-1;
+  m.innerHTML=`<div class="narrow"><div class="top"><button class="link" data-go="home">← Accueil</button><span class="mut small">Leçon ${li} · page ${VIEW.p+1}/${l.pages.length}</span></div>
+  <div class="pg" style="${hc(li)}"><i style="width:${(VIEW.p+1)/l.pages.length*100}%"></i></div>
+  <h2>${esc(l.n)} : ${esc(p.t)}</h2><div class="prose">${p.h}</div>
+  ${p.st?`<div id="stp"></div>`:''}
+  ${p.ex?`<div class="ex"><span class="tag">À toi d’écrire</span><p style="margin:4px 0 8px"><b>${p.ex.q}</b></p><textarea class="in" id="ext" placeholder="Écris ta réponse avec tes mots (au moins une phrase), puis compare." aria-label="Ta réponse">${esc(S.tx[key]||'')}</textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="exb">Comparer avec le modèle</button><span class="mut small" id="exh"></span></div><div id="exr"></div></div>`:''}
+  <div class="row" style="margin-top:22px;justify-content:space-between"><button class="btn" id="prev" ${VIEW.p?'':'disabled'}>← Précédent</button>
+  ${last?`<button class="btn pri" id="next">S’entraîner maintenant →</button>`:`<button class="btn pri" id="next">Suivant →</button>`}</div></div>`;
+  let revealed=!p.ex;
+  const nx=$('#next');
+  if(p.ex){nx.disabled=true;nx.title='Écris d’abord ta réponse';
+    if(S.tx[key]&&S.tx[key].length>=20&&(S.pg[l.id]||0)>VIEW.p){reveal()}
+    $('#exb').onclick=()=>{const t=$('#ext').value.trim();if(t.length<20){$('#exh').textContent='Écris au moins une phrase complète (20 caractères) pour que ça s’ancre.';return}S.tx[key]=t;save();reveal()};
+  }
+  function reveal(){revealed=true;nx.disabled=false;nx.title='';$('#exh').textContent='';
+    $('#exr').innerHTML=`<div class="model"><b class="l">Réponse modèle</b>${esc(p.ex.model)}</div><p class="small" style="margin:6px 0 0"><b>Avais-tu dit :</b></p><ul class="small" style="margin:4px 0 0;padding-left:20px">${p.ex.pts.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><p class="mut small">Si un point manque, ce n’est pas grave : relis le modèle, c’est justement là que tu apprends.</p>`}
+  $('#prev').onclick=()=>{if(VIEW.p)go('lesson',{id:l.id,p:VIEW.p-1})};
+  nx.onclick=()=>{S.pg[l.id]=Math.max(S.pg[l.id]||0,VIEW.p+1);save();if(last)startSession('lesson',l.id);else go('lesson',{id:l.id,p:VIEW.p+1})};
+  if(p.st)stepper($('#stp'),p.st);
+}
+
+/* ---------- pas à pas ---------- */
+function stepper(box,st){
+  let ci=Math.min(st.calls.length-1,2),ev=[],k=0;
+  const labelOf=e=>e.name+'('+e.args.join(', ')+')';
+  function load(){try{ev=PyRun.trace(st.code,st.calls[ci])}catch(e){ev=[]}k=0;draw()}
+  function draw(){
+    const evs=ev.slice(0,k+1),stack=[];let firstRet=-1;
+    evs.forEach((e,i)=>{if(e.type==='call')stack.push(e);else{if(firstRet<0)firstRet=i;stack.pop()}});
+    const cur=ev[k];let msg='',ph='';
+    if(!cur){msg=''}
+    else if(cur.type==='call'){ph=firstRet<0?'d':'d';const nxt=ev[k+1];
+      msg=`On appelle <code>${esc(labelOf(cur))}</code>. `+(nxt&&nxt.type==='ret'&&nxt.depth===cur.depth?'C’est le <b>cas de base</b> : il va renvoyer une valeur directement.':'Il ne peut pas finir : il attend la réponse de l’appel suivant.');
+      if(nxt&&nxt.type==='ret'&&nxt.depth===cur.depth)ph='b'}
+    else{ph='r';const par=stack[stack.length-1];msg=`<code>${esc(labelOf(cur))}</code> <b>renvoie ${esc(cur.value)}</b>.`+(par?` <code>${esc(labelOf(par))}</code> reçoit cette valeur et peut calculer sa propre réponse.`:' C’est la réponse finale.')}
+    const calls=ev.filter(e=>e.type==='call').length;
+    const phn={d:'Descente',b:'Cas de base',r:'Remontée'}[ph]||'';
+    box.innerHTML=`<div class="ex" style="border-color:var(--line)"><span class="tag">Pas à pas</span><div class="row" style="margin:4px 0 10px"><label for="stc">Appel :</label><select id="stc" style="border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px;min-height:38px;font-family:'JetBrains Mono',monospace">${st.calls.map((c,i)=>`<option value="${i}" ${i===ci?'selected':''}>${esc(c)}</option>`).join('')}</select><span class="mut small">${calls} appel${calls>1?'s':''} au total</span></div>
+    <pre><code>${esc(st.code)}</code></pre>
+    <div class="stk"><div><div class="phase ${ph}">${phn}</div><p style="margin:4px 0 10px;min-height:3.2em" aria-live="polite">${msg}</p>
+    <div class="row"><button class="btn" id="sp" ${k?'':'disabled'}>← Précédent</button><button class="btn pri" id="sn" ${k<ev.length-1?'':'disabled'}>Suivant →</button><span class="mut small">étape ${k+1}/${ev.length}</span></div></div>
+    <div><div class="mut small" style="margin-bottom:6px">Pile d’appels (le plus récent en haut)</div><div class="stack">${stack.length?stack.slice().reverse().map((f,i)=>`<div class="frame ${i===0?'top':''}">${esc(labelOf(f))}<small>${i===0&&cur&&cur.type==='call'?'en cours':'en attente'}</small></div>`).join(''):'<div class="mut small">(vide)</div>'}</div></div></div></div>`;
+    $('#stc').onchange=e=>{ci=+e.target.value;load()};$('#sp').onclick=()=>{k--;draw()};$('#sn').onclick=()=>{k++;draw()};
+  }
+  load();
+}
+
+/* ---------- séances ---------- */
+function pickItems(skId,n,exclude){
+  const sk=sks(skId),pool=ITEMS.filter(i=>i.sk===skId&&!(exclude||[]).includes(i.id));
+  return shuf(pool).sort((a,b)=>(sk.seen[a.id]||0)-(sk.seen[b.id]||0)).slice(0,n);
+}
+function startSession(mode,id){
+  let q=[];
+  if(mode==='lesson'){const l=lsOf(id);const per=Math.min(7,Math.max(2,Math.ceil(6/l.sk.length)));
+    const lists=l.sk.map(s=>pickItems(s,per));const L=Math.max(...lists.map(x=>x.length));
+    for(let i=0;i<L;i++)lists.forEach(x=>{if(x[i])q.push({it:x[i]})});SES={mode,title:l.n,lesson:id}}
+  else if(mode==='review'){const due=shuf(SKILLS.filter(s=>isDue(s.id))).slice(0,8);due.forEach(s=>{const it=pickItems(s.id,1);if(it[0])q.push({it:it[0]})});SES={mode,title:'Révision du jour'}}
+  else{const pool=SKILLS.filter(s=>S.sk[s.id]&&S.sk[s.id].n>0);const sel=shuf(pool.length>=3?pool:SKILLS).slice(0,8);sel.forEach(s=>{const it=pickItems(s.id,1);if(it[0])q.push({it:it[0]})});SES={mode:'mix',title:'Défi mélangé'}}
+  if(!q.length){go('home');return}
+  Object.assign(SES,{q,i:0,stats:{ok:0,aided:0,miss:0},retries:{},fails:{},touched:{},ph:'ask',total:q.length});
+  go('sess');
+}
+function apply(skId,itemId,res){
+  const s=sks(skId);s.n++;s.seen[itemId]=(s.seen[itemId]||0)+1;
+  if(res==='ok'){s.lv=Math.min(4,s.lv+1);s.due=Date.now()+ivDays(s.lv)*DAY}
+  else if(res==='aided'){s.due=Date.now()+Math.max(1,ivDays(Math.max(1,s.lv)))*DAY*(s.lv>=2?.5:1)}
+  else{s.lv=Math.max(0,s.lv-1);s.due=Date.now();s.fails++}
+  SES.stats[res]++;SES.touched[skId]=1;save();
+}
+function sessView(m){
+  const cur=SES.q[SES.i],it=cur.it,sk=skOf(it.sk);
+  m.innerHTML=`<div class="narrow"><div class="sess-top"><button class="link" id="quit">← Arrêter</button><span>${esc(SES.title)} · ${Math.min(SES.i+1,SES.q.length)}/${SES.q.length}</span></div>
+  <div class="pg"><i style="width:${SES.i/SES.q.length*100}%"></i></div>
+  <div class="mut small" style="margin-bottom:6px">${esc(sk.n)}${cur.retry?'<span class="retry">nouvelle forme</span>':''}</div><div id="it"></div></div>`;
+  $('#quit').onclick=()=>{go('home')};
+  const done=(res,extra)=>{apply(it.sk,it.id,res);showResult(res,extra||{})};
+  RENDER[it.ty]($('#it'),it,cur,done);
+}
+function showResult(res,x){
+  const cur=SES.q[SES.i],it=cur.it,sk=skOf(it.sk),box=$('#fb');
+  const msg={ok:'Réussi ✔',aided:'Réussi avec de l’aide : on le reverra bientôt.',miss:'Pas cette fois : on regarde pourquoi.'}[res];
+  let h=`<div class="res ${res}" role="status">${msg}</div>`;
+  if(x.extra)h+=x.extra;
+  if(res==='miss'){
+    const f=(SES.fails[it.sk]=(SES.fails[it.sk]||0)+1);
+    h+=`<div class="reex"><b class="l">Réexplication</b>${sk.rex}</div>`;
+    if(f>=2){const l=lsOf(sk.les);h+=`<p class="note small">Deuxième raté sur cette compétence. Prends 3 minutes pour relire la leçon « ${esc(l.n)} » : <button class="link" data-go="lesson:${l.id}:0">ouvrir la leçon</button> (tu perds ta place ici, ce n’est pas grave : tu reviens via « S’entraîner »).</p>`}
+    const r=(SES.retries[it.sk]=(SES.retries[it.sk]||0));
+    if(r<3){SES.retries[it.sk]=r+1;
+      const seenHere=SES.q.map(q=>q.it.id);let v=pickItems(it.sk,1,seenHere)[0],scaf=false;
+      if(!v){v=it;scaf=true}
+      const at=Math.min(SES.q.length,SES.i+1+3);SES.q.splice(at,0,{it:v,retry:true,scaf:scaf||v.ty==='write'&&f>=1});
+      SES.total=SES.q.length;
+      h+=`<p class="small mut">Je te reposerai cette compétence un peu plus tard, sous une autre forme${scaf?' (avec un début de code donné)':''}.</p>`}
+  }
+  h+=`<div class="row" style="margin-top:12px"><button class="btn pri big" id="cont">${SES.i<SES.q.length-1?'Continuer':'Terminer'}</button></div>`;
+  box.innerHTML=h;bindCommon();
+  const c=$('#cont');c.focus();c.onclick=()=>{SES.i++;if(SES.i>=SES.q.length)go('end');else go('sess')};
+}
+function endView(m){
+  const t=SES.stats,sk=Object.keys(SES.touched).map(id=>{const s=skOf(id);return `<div class="sumrow"><span>${esc(s.n)}</span><span class="mut">niveau ${sks(id).lv}/4 · ${fmtDue(id)}</span></div>`}).join('');
+  m.innerHTML=`<div class="narrow"><div class="card"><h2>Séance terminée</h2><p>${t.ok} réussi${t.ok>1?'s':''} · ${t.aided} avec aide · ${t.miss} raté${t.miss>1?'s':''}</p>${sk}
+  <p class="mut small">${t.miss?'Les compétences ratées reviennent dans ta prochaine révision. ':''}Reviens demain : c’est le rappel espacé qui fait tenir la mémoire.</p>
+  <div class="row"><button class="btn pri big" data-go="home">Retour à l’accueil</button>${SES.lesson?`<button class="btn" data-go="train:${SES.lesson}">Refaire une séance</button>`:''}</div></div></div>`;
+}
+
+/* ---------- types d'exercices ---------- */
+const checkBtn=()=>'<div id="fb"></div>';
+const RENDER={
+ text(box,it,cur,done){
+  box.innerHTML=`<h2>${it.q}</h2><textarea class="in" id="ta" placeholder="Écris avec tes mots, comme à l’oral…" aria-label="Ta réponse"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="ok">Voir le modèle</button><span class="mut small" id="h"></span></div><div id="fb"></div>`;
+  $('#ok').onclick=()=>{
+    if($('#ta').value.trim().length<10){$('#h').textContent='Écris quelque chose d’abord (même incomplet) : chercher la réponse fait partie de l’apprentissage.';return}
+    $('#ta').readOnly=true;$('#ok').remove();
+    $('#fb').innerHTML=`<div class="model"><b class="l">Modèle</b>${esc(it.model)}</div><p style="margin:8px 0 2px"><b>Coche ce que ta réponse contenait :</b></p>${it.pts.map((p,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"><span>${esc(p)}</span></label>`).join('')}<button class="btn pri" id="val">Valider</button>`;
+    $('#val').onclick=()=>{const n=document.querySelectorAll('.chk input:checked').length,tot=it.pts.length,miss=tot-n;
+      const res=miss===0?'ok':(miss===1&&tot>=3?'aided':'miss');$('#val').remove();document.querySelectorAll('.chk input').forEach(c=>c.disabled=true);
+      const fb=document.createElement('div');fb.id='fb2';$('#fb').appendChild(fb);const old=$('#fb');old.id='fbx';fb.id='fb';
+      done(res)};
+  }},
+ mcq(box,it,cur,done){
+  const order=shuf(it.opts.map((o,i)=>i));
+  box.innerHTML=`<h2>${it.q}</h2>${it.code?`<pre><code>${esc(it.code)}</code></pre>`:''}<div class="opts">${order.map(i=>{const o=it.opts[i];return `<button class="opt" data-i="${i}">${o.includes('\n')?'<pre><code>'+esc(o)+'</code></pre>':o}</button>`}).join('')}</div><div id="fb"></div>`;
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===it.ok)x.classList.add('right')});
+    if(i===it.ok){done('ok')}else{b.classList.add('wrong');done('miss',{extra:it.fb[i]?`<p><b>Pourquoi ce n’est pas ça :</b> ${it.fb[i]}</p>`:''})}
+  });
+ },
+ predict(box,it,cur,done){
+  const fn=(it.expr.match(/^[A-Za-z_]\w*/)||[''])[0];
+  let exp,tr=null;
+  try{const I=PyRun.load(it.code);exp=PyRun.repr(PyRun.evalIn(I,it.expr));if(it.kind==='calls'){tr=PyRun.trace(it.code,it.expr);exp=String(tr.filter(e=>e.type==='call').length)}else if(it.code&&/def /.test(it.code))tr=PyRun.trace(it.code,it.expr)}catch(e){exp='?'}
+  const q=it.kind==='calls'?`Combien d’appels de <code>${esc(fn)}</code> au total (le premier compris) pour <code>${esc(it.expr)}</code> ?`:`Que vaut <code>${esc(it.expr)}</code> ?`;
+  box.innerHTML=`<h2>${q}</h2><p class="mut small" style="margin-top:0">Réponds sans lancer de code : trace-le à la main, sur papier si besoin.</p>${it.code?`<pre><code>${esc(it.code)}</code></pre>`:''}<div class="row"><input class="ans" id="a" autocomplete="off" aria-label="Ta réponse" placeholder="ta réponse"><button class="btn pri" id="ok">Valider</button></div><div id="fb"></div>`;
+  const norm=s=>String(s).trim().replace(/\s+/g,'').replace(/['"]/g,'');
+  const go1=()=>{const v=$('#a').value;if(!v.trim())return;$('#a').readOnly=true;$('#ok').remove();
+    const good=norm(v)===norm(exp);
+    let extra=`<p>Bonne réponse : <code>${esc(exp)}</code>${good?'':' · ta réponse : <code>'+esc(v)+'</code>'}</p>`;
+    if(!good&&tr){extra+=`<details open><summary>Voir l’exécution pas à pas</summary><div class="tr">${tr.map(e=>'  '.repeat(e.depth-1)+(e.type==='call'?'↓ appel '+e.name+'('+e.args.join(', ')+')':'↑ '+e.name+'('+e.args.join(', ')+') renvoie '+e.value)).map(esc).join('\n')}</div></details>`}
+    done(good?'ok':'miss',{extra})};
+  $('#ok').onclick=go1;$('#a').onkeydown=e=>{if(e.key==='Enter')go1()};$('#a').focus();
+ },
+ write(box,it,cur,done){
+  const start=cur.scaf&&it.scaf?it.scaf:it.starter;
+  box.innerHTML=`<h2>${it.desc}</h2>${it.tests.length?`<p class="mut small" style="margin:0 0 8px">Exemples : ${it.tests.slice(0,2).map(t=>'<code>'+esc(t[0])+'</code> → <code>'+esc(t[1])+'</code>').join(' · ')}</p>`:''}${cur.scaf&&it.scaf?'<p class="small note">Début de code donné : complète la suite.</p>':''}
+  <textarea class="ed" id="ed" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Ton code Python">${esc(start)}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn pri" id="run">Tester mon code</button><button class="btn" id="hint">Indice</button><button class="link" id="give">Je sèche</button></div><div id="out"></div><div id="fb"></div>`;
+  const ed=$('#ed');let hints=0,failRuns=0,finished=false;
+  ed.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();const s=ed.selectionStart;ed.setRangeText('    ',s,ed.selectionEnd,'end')}};
+  const lock=()=>{finished=true;ed.readOnly=true;$('#run').disabled=true;$('#hint').disabled=true;$('#give').style.display='none'};
+  const sol=()=>`<details open><summary>Solution du cours</summary><pre><code>${esc(it.sol)}</code></pre></details>`;
+  $('#hint').onclick=()=>{if(hints>=it.hints.length)return;hints++;let h=$('#hbox');if(!h){h=document.createElement('div');h.id='hbox';h.className='note small';h.style.marginTop='10px';$('#out').before(h)}
+    h.innerHTML='<b>Indices</b> (ils baissent ton résultat en « avec aide ») :<ol style="margin:4px 0 0;padding-left:20px">'+it.hints.slice(0,hints).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';if(hints>=it.hints.length)$('#hint').disabled=true};
+  $('#give').onclick=()=>{if(finished)return;lock();done('miss',{extra:`<p>Voici une solution à lire, comprendre et retaper de mémoire plus tard :</p>${sol()}`})};
+  $('#run').onclick=()=>{
+    if(finished)return;const code=ed.value;let html='',pass=true;
+    try{
+      const defs=PyRun.analyze(code),d=defs.find(x=>x.name===it.fn);
+      const I=PyRun.load(code);
+      if(!d){pass=false;html+=`<div class="err">Je ne trouve pas de fonction <b>${esc(it.fn)}</b>. Vérifie le nom et le <code>def</code>.</div>`}
+      else{
+        const rows=it.tests.map(([c,e])=>{let g,ok=false;try{g=PyRun.repr(PyRun.evalIn(I,c));ok=g===e}catch(x){g=(x.pyType||'Erreur')+' : '+(x.pyMsg||x.message)}if(!ok)pass=false;return `<div class="tt ${ok?'p':'f'}"><span>${ok?'✔':'✘'}</span><span>${esc(c)} → attendu ${esc(e)}${ok?'':' ; obtenu '+esc(g)}</span></div>`}).join('');
+        html+=`<div class="tests">${rows}</div>`;
+        if(it.must==='rec'&&!d.self){pass=false;html+=`<div class="err">Les tests peuvent passer, mais l’exercice demande une fonction <b>récursive</b> : elle doit s’appeler elle-même.</div>`}
+        if(it.must==='iter'&&(d.self||!d.loop)){pass=false;html+=`<div class="err">L’exercice demande une version <b>itérative</b> : une boucle (<code>for</code>/<code>while</code>) et aucun appel à <code>${esc(it.fn)}</code> dans son propre code.</div>`}
+      }
+    }catch(e){pass=false;html+=`<div class="err"><b>${esc(e.pyType||'Erreur')}</b>${e.line?' (ligne '+e.line+')':''} : ${esc(e.pyMsg||e.message)}</div>`}
+    $('#out').innerHTML=html;
+    if(pass){lock();const res=hints===0&&failRuns<=1?'ok':'aided';done(res,{extra:`<p>Compare avec la solution du cours (la tienne peut être différente et juste) :</p>${sol()}`})}
+    else failRuns++;
+  };
+ }
+};
+
+/* ---------- démarrage ---------- */
+render();
+(async function(){
+  try{
+    if(typeof claude==='undefined'||!claude.use)return;
+    const r=await Promise.all([claude.use('db'),claude.use('user')]),db=r[0],user=r[1];
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const ref=db.collection('data/users/'+id).doc('tuteur'),snap=await ref.get();
+    if(snap.metadata&&snap.metadata.fromCache&&!snap.exists)return;
+    dbRef=ref;dbReady=true;
+    if(snap.exists){const d=snap.data()||{};let rm=null;try{rm=JSON.parse(d.json)}catch(e){}
+      if(rm&&rm.sk&&(d.u||0)>(S.u||0)&&!SES){S=Object.assign(blank(),rm);lsSet();syncMsg='Synchronisé';if(VIEW.v==='home')render()}
+      else if((S.u||0)>(d.u||0))pushDb();else syncMsg='Synchronisé'}
+    else if(S.u)pushDb();else syncMsg='Synchronisé';
+    const e=$('#sync');if(e)e.textContent=syncMsg;
+  }catch(e){}
+})();
+
+</script>
+
+</body></html>
